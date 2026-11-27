@@ -213,6 +213,25 @@ final class AgentLogStore {
         }
     }
 
+    /// Adds `text` after anything already queued for the session, instead of replacing it.
+    func appendQueue(_ text: String, session: String) {
+        let combined = [queued[session], text].compactMap { $0 }.joined(separator: "\n\n")
+        queue(combined, session: session)
+    }
+
+    /// Running Claude sessions that can be handed a message (newest first).
+    var queueableSessions: [RunningAgent] {
+        running.filter { Self.canQueue(session: $0.session) }.sorted { $0.startedAt > $1.startedAt }
+    }
+
+    /// The message that hands a task from your list to the agent, which gives it to a subagent.
+    nonisolated static func delegationMessage(title: String, project: String?) -> String {
+        let task = project.map { "\"\(title)\" (project: \($0))" } ?? "\"\(title)\""
+        return "From Orbi: when you finish this, hand this task from my list to a subagent (Agent tool) and "
+            + "report back in a few lines: \(task). If it can't be done without me (an email, a meeting, "
+            + "something only I can decide), don't start it; tell me in one line what I need to do instead."
+    }
+
     func unqueue(session: String) {
         queued.removeValue(forKey: session)
         if let url = queueFile(session) { try? FileManager.default.removeItem(at: url) }
@@ -273,6 +292,17 @@ final class AgentLogStore {
     /// You've seen it: from the panel (all sessions) or a reply bubble (one session).
     func markSeen(session: String? = nil) {
         if let session { finishedUnseen.remove(session) } else if !finishedUnseen.isEmpty { finishedUnseen.removeAll() }
+    }
+
+    /// Today's finished turns, newest first, as (project, last message), for the daily report.
+    /// The project is the first part of the subtitle ("Orbi · 7 min").
+    var finishedToday: [(project: String, message: String)] {
+        let start = calendar.startOfDay(for: now())
+        return events.filter { $0.kind == .finished && $0.date >= start }.compactMap { event in
+            guard let project = event.subtitle?.components(separatedBy: " · ").first, !project.isEmpty,
+                  let detail = event.detail, !detail.isEmpty else { return nil }
+            return (project, detail)
+        }
     }
 
     func pruneStale() {

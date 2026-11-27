@@ -38,6 +38,11 @@ final class AppSettings {
         static let focusMode = "focusMode"
         static let bubbleHotkeys = "bubbleHotkeys"
         static let limitWarnings = "limitWarnings"
+        static let taskNudgeEnabled = "taskNudgeEnabled"
+        static let suggestWhileAgentsWork = "suggestWhileAgentsWork"
+        static let quickReplies = "quickReplies"
+        static let taskNudgeHours = "taskNudgeHours"
+        static let lastTaskNudge = "lastTaskNudge"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -80,8 +85,27 @@ final class AppSettings {
     /// ⌥⌘Y / ⌥⌘N / ⌥⌘R answer agent bubbles from any app while one is open.
     var bubbleHotkeys: Bool { didSet { defaults.set(bubbleHotkeys, forKey: Key.bubbleHotkeys); onBubbleHotkeysChange?() } }
     @ObservationIgnored var onBubbleHotkeysChange: (() -> Void)?
+    /// Your one-tap replies for the "finished" bubble, one per line; empty = the defaults.
+    var quickReplies: String { didSet { defaults.set(quickReplies, forKey: Key.quickReplies) } }
+    var quickReplyList: [String] { quickReplies.split(whereSeparator: \.isNewline).map(String.init) }
     /// A bubble when a Claude plan limit passes 80 % or 95 %.
     var limitWarnings: Bool { didSet { defaults.set(limitWarnings, forKey: Key.limitWarnings) } }
+
+    /// "Tasks waiting" nudge: when the Mac is opened and every few hours, if nothing runs.
+    var taskNudgeEnabled: Bool {
+        didSet { defaults.set(taskNudgeEnabled, forKey: Key.taskNudgeEnabled); onTaskNudgeChange?() }
+    }
+    var taskNudgeHours: Int {
+        didSet { defaults.set(taskNudgeHours, forKey: Key.taskNudgeHours); onTaskNudgeChange?() }
+    }
+    @ObservationIgnored var onTaskNudgeChange: (() -> Void)?
+    /// While an agent works for a few minutes and no task runs: suggest a short task (or hand it to the agent).
+    var suggestWhileAgentsWork: Bool { didSet { defaults.set(suggestWhileAgentsWork, forKey: Key.suggestWhileAgentsWork) } }
+    /// When the tasks nudge last ran. Not observed; only the scheduler uses it.
+    var lastTaskNudge: Date? {
+        get { defaults.object(forKey: Key.lastTaskNudge) as? Date }
+        set { defaults.set(newValue, forKey: Key.lastTaskNudge) }
+    }
 
     /// Day ("YYYY-MM-DD") the reading nudge last ran. Not observed; only the scheduler uses it.
     var lastReadingNudgeDay: String? {
@@ -107,6 +131,10 @@ final class AppSettings {
             Key.focusMode: false,
             Key.bubbleHotkeys: true,
             Key.limitWarnings: true,
+            Key.taskNudgeEnabled: true,
+            Key.suggestWhileAgentsWork: true,
+            Key.quickReplies: "",
+            Key.taskNudgeHours: 5,
         ])
         self.defaults = defaults
         waterGoal = defaults.integer(forKey: Key.waterGoal)
@@ -124,10 +152,20 @@ final class AppSettings {
         focusMode = defaults.bool(forKey: Key.focusMode)
         bubbleHotkeys = defaults.bool(forKey: Key.bubbleHotkeys)
         limitWarnings = defaults.bool(forKey: Key.limitWarnings)
+        taskNudgeEnabled = defaults.bool(forKey: Key.taskNudgeEnabled)
+        suggestWhileAgentsWork = defaults.bool(forKey: Key.suggestWhileAgentsWork)
+        quickReplies = defaults.string(forKey: Key.quickReplies) ?? ""
+        taskNudgeHours = defaults.integer(forKey: Key.taskNudgeHours)
     }
 
     var readingNudgeConfig: ReadingNudgeScheduler.Config {
         .init(enabled: readingNudgeEnabled && showReading, minutes: readingNudgeMinutes)
+    }
+
+    var taskNudgeConfig: TaskNudgeScheduler.Config {
+        var work = reminderSettings
+        work.enabled = true
+        return .init(enabled: taskNudgeEnabled, intervalHours: taskNudgeHours, work: work)
     }
 
     var reminderSettings: ReminderSettings {

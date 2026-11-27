@@ -62,7 +62,7 @@ class Tests(unittest.TestCase):
         self.assertIn("tools", r[0]["result"]["capabilities"])
         names = [t["name"] for t in r[1]["result"]["tools"]]
         self.assertEqual(names, ["get_status", "add_tasks", "start_next_task", "complete_active_task",
-                                 "log_water", "undo_water", "save_for_later", "open_next_reading", "notify"])
+                                 "move_tasks_to_tomorrow", "fit_today", "log_water", "undo_water", "save_for_later", "open_next_reading", "notify"])
         for t in r[1]["result"]["tools"]:
             self.assertNotIn("handler", t)
             self.assertEqual(t["inputSchema"]["type"], "object")
@@ -116,6 +116,31 @@ class Tests(unittest.TestCase):
                      call(5, "add_tasks", {"tasks": [{"title": "X", "minutes": "abc"}]})])
         for resp in r[1:]:
             self.assertTrue(resp["result"]["isError"], resp)
+
+    def test_move_to_tomorrow(self):
+        status = json.loads(json.dumps(STATUS))
+        status["tasks"].append({"title": "Read papers", "status": "todo", "estimateMin": 90, "spentMin": 0})
+        r = session([INIT, call(2, "move_tasks_to_tomorrow", {"titles": ["read papers", "Nope", "API docs"]})], status)
+        text = r[1]["result"]["content"][0]["text"]
+        # Only not-started tasks of today; the dry run lists just that one URL.
+        self.assertEqual([l for l in text.splitlines() if l.startswith("orbi://")],
+                         ["orbi://task/tomorrow?title=read%20papers"])
+        r = session([INIT, call(2, "move_tasks_to_tomorrow", {"titles": []})])
+        self.assertTrue(r[1]["result"]["isError"])
+        r = session([INIT, call(2, "fit_today")])
+        self.assertIn("orbi://task/fit", r[1]["result"]["content"][0]["text"])
+
+    def test_workday_line(self):
+        sys.path.insert(0, HERE)
+        import orbi_mcp
+        from datetime import datetime, timezone
+        s = {"plannedMin": 575, "workStart": "2026-11-07T06:00:00Z", "workEnd": "2026-11-07T15:00:00Z"}
+        now = datetime(2026, 11, 7, 11, 0, tzinfo=timezone.utc)
+        text = orbi_mcp.workday_text(s, now)
+        self.assertTrue(text.startswith("Workday: 4h left (until "), text)
+        self.assertIn("9h 35m of estimates still open: over by 5h 35m.", text)
+        self.assertIn("over for today", orbi_mcp.workday_text(s, datetime(2026, 11, 7, 16, 0, tzinfo=timezone.utc)))
+        self.assertIsNone(orbi_mcp.workday_text({"plannedMin": 10}, now))
 
     def test_save_for_later(self):
         r = session([INIT,

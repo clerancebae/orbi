@@ -17,6 +17,20 @@ struct TodaySection: View {
                 .focused($addFieldFocused)
                 .onSubmit(addTask)
 
+            if let over = TaskStore.overplan(plannedSeconds: store.plannedSeconds, now: .now,
+                                             work: settings.reminderSettings, calendar: .current) {
+                OverplanWarning(planned: over.plannedMinutes, left: over.leftMinutes) {
+                    store.fitToToday(leftSeconds: over.leftMinutes * 60)
+                }
+            } else if !store.lastFit.isEmpty {
+                HStack(spacing: 6) {
+                    Label("Moved \(store.lastFit.count) to tomorrow", systemImage: "arrow.uturn.forward")
+                        .foregroundStyle(.secondary)
+                    Button("Undo") { store.undoFit() }.buttonStyle(.link)
+                }
+                .font(.caption)
+            }
+
             if store.tasks.isEmpty {
                 Text("Nothing planned yet.")
                     .font(.callout)
@@ -69,6 +83,30 @@ struct TodaySection: View {
     private func addTask() {
         if store.add(input: newTask) != nil { newTask = "" }
         addFieldFocused = true
+    }
+}
+
+/// "Planned 9h 35m, only 4h left today": today's estimates don't fit in the workday.
+struct OverplanWarning: View {
+    let planned: Int
+    let left: Int
+    /// "Fit to today": moves what doesn't fit (from the end of the list) to tomorrow.
+    var fit: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Label("Planned \(DurationText.minutes(planned)), only \(DurationText.minutes(left)) left today",
+                  systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.orange)
+                .help("Move some tasks to tomorrow (right-click → Move to Tomorrow) or delete them.")
+            if let fit {
+                Spacer(minLength: 4)
+                Button("Fit to today", action: fit)
+                    .buttonStyle(.link)
+                    .help("Keep tasks in list order while they fit; move the rest to tomorrow. You can undo it.")
+            }
+        }
+        .font(.caption)
     }
 }
 
@@ -157,6 +195,20 @@ private struct TaskRow: View {
         }
         if task.status != .done {
             Button("Complete") { store.complete(task) }
+        }
+        if task.status != .done {
+            Button("Move to Tomorrow") { store.moveToTomorrow(task) }
+            if !agents.queueableSessions.isEmpty {
+                Menu("Give to Claude") {
+                    ForEach(agents.queueableSessions) { session in
+                        Button(session.project ?? session.agent) {
+                            agents.appendQueue(AgentLogStore.delegationMessage(title: task.title, project: task.project),
+                                               session: session.session)
+                        }
+                    }
+                }
+                .help("Queued: when that turn ends, Claude hands this task to a subagent")
+            }
         }
         Button("Rename") { beginRename() }
         Menu("Project") {

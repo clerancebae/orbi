@@ -28,6 +28,73 @@ struct TaskStoreTests {
         return TaskStore(context: container.mainContext, now: { clock.now }, calendar: calendar, live: false)
     }
 
+    @Test func moveToTomorrowPausesAndAppends() throws {
+        let store = makeStore()
+        let a = try #require(store.add(title: "A", estimatedMinutes: 30))
+        let b = try #require(store.add(title: "B"))
+        let later = try #require(store.add(title: "Later", on: calendar.date(byAdding: .day, value: 1, to: clock.now)))
+        store.start(a)
+        clock.advance(minutes: 10)
+        store.moveToTomorrow(a)
+        #expect(a.status == .todo && a.spentSeconds == 600)
+        #expect(store.activeTask == nil)
+        #expect(store.tasks.map(\.title) == ["B"])
+        #expect(store.upcoming.map(\.title) == ["Later", "A"])
+        #expect(a.sortIndex > later.sortIndex)
+        // Done tasks stay put.
+        store.complete(b)
+        store.moveToTomorrow(b)
+        #expect(b.plannedDate == calendar.startOfDay(for: clock.now))
+    }
+
+    @Test func overflowKeepsOrderAndActive() {
+        let h = 3600
+        // Active 2 h (kept), then 3 h, 1 h, 4 h, 1 h with 5 h left → 3 h fits, 1 h would push to 6 h → cut.
+        #expect(TaskStore.overflow(remaining: [3 * h, 2 * h, h, 4 * h, h], active: [false, true, false, false, false],
+                                   leftSeconds: 5 * h) == [2, 3, 4])
+        #expect(TaskStore.overflow(remaining: [h, h], active: [false, false], leftSeconds: 3 * h) == [])
+        #expect(TaskStore.overflow(remaining: [4 * h], active: [true], leftSeconds: h) == [])
+    }
+
+    @Test func fitToTodayAndUndo() throws {
+        let store = makeStore()
+        let a = try #require(store.add(title: "A", estimatedMinutes: 60))
+        let b = try #require(store.add(title: "B", estimatedMinutes: 120))
+        let c = try #require(store.add(title: "C", estimatedMinutes: 30))
+        #expect(store.fitToToday(leftSeconds: 2 * 3600) == 2)
+        #expect(store.tasks.map(\.title) == ["A"])
+        #expect(store.upcoming.map(\.title) == ["B", "C"])
+        store.undoFit()
+        #expect(store.openTasks.map(\.title) == ["A", "B", "C"])
+        #expect(store.lastFit.isEmpty && store.upcoming.isEmpty)
+        _ = (a, b, c)
+        #expect(store.moveToTomorrow(title: " c "))
+        #expect(!store.moveToTomorrow(title: "nope"))
+        #expect(store.upcoming.map(\.title) == ["C"])
+    }
+
+    @Test func plannedSecondsAndOverplan() throws {
+        let store = makeStore()
+        let a = try #require(store.add(title: "A", estimatedMinutes: 300))
+        _ = store.add(title: "B", estimatedMinutes: 240)
+        _ = store.add(title: "No estimate")
+        store.start(a)
+        clock.advance(minutes: 60)
+        store.refresh()  // the app's minute ticker does this
+        #expect(store.plannedSeconds == (240 + 240) * 60)
+        let work = ReminderSettings.default  // 09:00–18:00
+        func at(_ hour: Int, _ minute: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: 7, hour: hour, minute: minute))!
+        }
+        // 11:00 → 7 h left, 8 h planned.
+        let over = TaskStore.overplan(plannedSeconds: 8 * 3600, now: at(11), work: work, calendar: calendar)
+        #expect(over?.plannedMinutes == 480 && over?.leftMinutes == 420)
+        // Fits → nil. Before work → whole day (9 h). After work → quiet.
+        #expect(TaskStore.overplan(plannedSeconds: 6 * 3600, now: at(11), work: work, calendar: calendar) == nil)
+        #expect(TaskStore.overplan(plannedSeconds: 10 * 3600, now: at(7), work: work, calendar: calendar)?.leftMinutes == 540)
+        #expect(TaskStore.overplan(plannedSeconds: 10 * 3600, now: at(19), work: work, calendar: calendar) == nil)
+    }
+
     @Test func addTrimsAndRejectsEmpty() {
         let store = makeStore()
         #expect(store.add(title: "   ") == nil)

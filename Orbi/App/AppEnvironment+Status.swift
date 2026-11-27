@@ -48,6 +48,9 @@ extension AppEnvironment {
             },
             agentsRunning: agentLog.running.map { .init(agent: $0.agent, project: $0.project, since: $0.startedAt) },
             agentsToday: agentLog.today.turns > 0 ? agentLog.today : nil,
+            plannedMin: DurationText.ceilMinutes(taskStore.plannedSeconds),
+            workStart: workWindow(now: now)?.start,
+            workEnd: workWindow(now: now)?.end,
             week: WeekSummary.make(tasks: taskStore, water: waterStore, reading: readingStore, agents: agentLog, now: now),
             updatedAt: now
         )

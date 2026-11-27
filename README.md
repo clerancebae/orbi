@@ -47,9 +47,12 @@ Working with agents means a lot of waiting and a lot of window switching. You st
 - **Reply from the menu bar, in any terminal.** When a long turn ends, the bubble shows what Claude said. Type your next instruction right there (or hit **Continue**) and Claude picks it up. It works with Terminal, iTerm2, VS Code, Cursor and more, no tmux needed, because it uses Claude Code's own hooks.
 - **The orbit is the status.** Orbi's menu bar icon is a little orbit: **dashed** while an agent works, **blue** when it's your turn (Claude finished or asks you something), faint otherwise. Blue stays until you answer, start the next prompt or open Orbi, so you never miss a finished turn. Colour-blind safe: shape plus one colour.
 - **Jump back in one click.** Every bubble and Agents row has a ↗ button that brings the agent's terminal or IDE to the front (Terminal, iTerm2, VS Code, Cursor, Ghostty, …).
+- **Quick replies.** No time to type? The bubble offers one-tap answers: **Yes / No** (or **1 / 2 / 3** when Claude lists options) when it ends with a question, plus your own presets (Settings → AI agents), in the language Claude wrote in.
 - **Queue the next message.** While Claude works, type your next instruction on its row in the panel. It's sent the moment the turn ends, so you don't have to wait for it.
 - **Keyboard shortcuts.** While a bubble is open: **⌥⌘Y** allows, **⌥⌘N** denies, **⌥⌘R** jumps into the reply field. They work from any app, and the keys are only taken while a bubble is open.
-- **Plan limit warnings.** A bubble when your Claude 5-hour or weekly limit passes 80% and 95%, with the reset time.
+- **Plan limit warnings that plan for you.** A bubble when your Claude 5-hour or weekly limit passes 80% and 95%, with the reset time and your shortest tasks that don't need Claude, one tap to start.
+- **Use the wait.** When an agent turn runs for a couple of minutes and you're not on a task, Orbi suggests a short one from your list. **Start** it, or **Give to Claude**: when the turn ends, Claude hands it to a subagent and reports back. Any task's right-click menu has **Give to Claude** too.
+- **Standup in one click.** **Report** next to the daily summary copies today as a note: agent time and the gist of the last turn per project, tasks done, what's next.
 - **Codex and OpenCode.** One-click connect for running and finished turns, next to Claude Code and Gemini CLI.
 - **Daily summary.** "Today: 2h 10m across 3 projects · 14 turns · 12 approved · 3 replies", at the top of the Agents list and in `get_status`.
 - **See what your agent did.** The **Agents** list at the top of Orbi's panel keeps every finished turn (with Claude's last message), every permission request (with your answer) and your replies. Click a row to read it in full, or ask your agent "what did you do today?" over MCP.
@@ -60,6 +63,7 @@ Working with agents means a lot of waiting and a lot of window switching. You st
 
 ### For you, while the agent works
 - **Tasks with a timer.** One active task with a countdown in the menu bar. The clock pauses while the Mac sleeps or the screen is locked. Type `Write report 25m` to set an estimate. Tasks can be planned for later days. Add `#api` to link a task to a project: when an agent starts working in that folder and nothing else is running, the task starts by itself.
+- **Tasks don't pile up.** When you open your Mac (and every 5 h during work) a bubble lists the tasks you haven't started: start, move to tomorrow or delete each one right there. If today's estimates don't fit in the rest of the workday, Orbi says so ("Planned 9h 35m, only 4h left") and **Fit to today** moves the overflow to tomorrow, with Undo. Or ask Claude to "plan my day": it sees the time left and moves what can wait.
 - **Focus.** Optional: while a task runs, water and read-later reminders wait until it's paused or done. Agent bubbles still come through.
 - **This week.** "This week: 9h agents · 23 tasks · 6 read · 31 glasses" at the bottom of the panel and in `get_status`.
 - **Water and breaks.** Quiet reminders toward a daily goal. They skip calendar meetings.
@@ -86,7 +90,7 @@ scripts/install.sh   # Release build → /Applications/Orbi.app → launch
 
 Open Orbi's **Settings → AI agents** and click **Connect** next to Claude Code (or Gemini CLI, Codex CLI, OpenCode: these show up once installed). Orbi adds its hooks to the agent's `settings.json` (Codex: `~/.codex/hooks.json` plus `codex_hooks = true` in `config.toml`; OpenCode: a small plugin in `~/.config/opencode/plugins/`); your own hooks and settings stay as they are, and a backup is kept as `settings.json.orbi-backup`. **Disconnect** removes only Orbi's entries. The scripts ship inside Orbi.app, so there's nothing else to download.
 
-To let your agent see your day (MCP), use the **Copy Claude Code command** button in the same section, or **Copy JSON** for Claude Desktop, Cursor, VS Code and other MCP clients. Tools: `get_status`, `add_tasks`, `start_next_task`, `complete_active_task`, `log_water`, `undo_water`, `save_for_later`, `open_next_reading`, `notify`.
+To let your agent see your day (MCP), use the **Copy Claude Code command** button in the same section, or **Copy JSON** for Claude Desktop, Cursor, VS Code and other MCP clients. Tools: `get_status`, `add_tasks`, `start_next_task`, `complete_active_task`, `move_tasks_to_tomorrow`, `fit_today`, `log_water`, `undo_water`, `save_for_later`, `open_next_reading`, `notify`.
 
 Manual setup and details for every hook event are in [mcp/README.md](mcp/README.md).
 

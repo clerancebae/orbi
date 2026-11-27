@@ -34,6 +34,9 @@ final class TaskStore {
     @ObservationIgnored var onTimeUp: ((TaskItem) -> Void)?
     /// Called when a task starts running (true) or nothing runs any more (false). Focus mode uses it.
     @ObservationIgnored var onActiveChange: ((Bool) -> Void)?
+    /// The Mac went to sleep / got locked, and came back (for the "tasks waiting" nudge).
+    @ObservationIgnored var onAway: (() -> Void)?
+    @ObservationIgnored var onBack: (() -> Void)?
     @ObservationIgnored private var wasActive = false
     /// Remaining seconds at the previous check; a prompt fires only on a downward crossing.
     @ObservationIgnored private var lastRemaining: Int?
@@ -195,6 +198,15 @@ final class TaskStore {
         project?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty.map { String($0.prefix(120)) }
     }
 
+    /// For the "tasks waiting" nudge: nil while a task runs or when nothing is waiting.
+    func waitingSummary() -> TaskSummary? {
+        refresh()
+        guard activeTask == nil else { return nil }
+        let todo = openTasks.filter { $0.status == .todo }
+        guard !todo.isEmpty else { return nil }
+        return TaskSummary(waiting: todo.count, doneToday: doneTasks.count, titles: todo.prefix(3).map(\.title))
+    }
+
     /// Tasks completed since `start` (any day), for the weekly summary.
     func doneCount(since start: Date) -> Int {
         let past = Date.distantPast
@@ -242,6 +254,88 @@ final class TaskStore {
         task.completedAt = nil
         task.sortIndex = nextSortIndex()
         save()
+    }
+
+    /// Moves a today task to the end of tomorrow's list (pausing it if it runs).
+    func moveToTomorrow(_ task: TaskItem) {
+        guard task.status != .done, let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return }
+        tick()
+        if task.status == .active { bankAndStop(task, as: .todo) }
+        let sameDay = upcoming.filter { $0.plannedDate == tomorrow }
+        task.plannedDate = tomorrow
+        task.sortIndex = (sameDay.map(\.sortIndex).max() ?? -1) + 1
+        save()
+        refresh()
+    }
+
+    /// Tasks the last "Fit to today" moved, with their old order, for Undo. Cleared by the next fit / undo.
+    private(set) var lastFit: [(task: TaskItem, sortIndex: Int)] = []
+
+    /// Moves the first todo task titled `title` (case-insensitive) to tomorrow.
+    @discardableResult
+    func moveToTomorrow(title: String) -> Bool {
+        let key = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let task = openTasks.first(where: { $0.status == .todo && $0.title.lowercased() == key }) else { return false }
+        moveToTomorrow(task)
+        return true
+    }
+
+    /// "Fit to today": keeps tasks in list order while their remaining estimates fit in
+    /// `leftSeconds`, moves the rest to tomorrow (the running task always stays). Returns how many moved.
+    @discardableResult
+    func fitToToday(leftSeconds: Int) -> Int {
+        let open = openTasks
+        let indices = Self.overflow(remaining: open.map { max(0, remainingSeconds($0) ?? 0) },
+                                    active: open.map { $0.status == .active }, leftSeconds: leftSeconds)
+        let moving = indices.map { open[$0] }
+        lastFit = moving.map { ($0, $0.sortIndex) }
+        for task in moving { moveToTomorrow(task) }
+        return moving.count
+    }
+
+    /// Puts the tasks the last fit moved back on today, in their old places.
+    func undoFit() {
+        let fit = lastFit
+        lastFit = []
+        guard !fit.isEmpty else { return }
+        for (task, sortIndex) in fit where task.status != .done {
+            task.plannedDate = today
+            task.sortIndex = sortIndex
+        }
+        save()
+        refresh()
+    }
+
+    /// Indices to move: the active task is counted first and never moved; then, in order, a task
+    /// that no longer fits and everything after it.
+    nonisolated static func overflow(remaining: [Int], active: [Bool], leftSeconds: Int) -> [Int] {
+        var used = zip(remaining, active).filter(\.1).map(\.0).reduce(0, +)
+        var cut = false
+        var result: [Int] = []
+        for (i, seconds) in remaining.enumerated() where !active[i] {
+            if !cut && used + seconds <= leftSeconds { used += seconds } else { cut = true; result.append(i) }
+        }
+        return result
+    }
+
+    // MARK: - Planned vs. time left
+
+    /// Estimated work still left today: each open task's estimate minus time already spent.
+    /// Tasks without an estimate count as 0.
+    var plannedSeconds: Int {
+        openTasks.reduce(0) { sum, task in sum + max(0, remainingSeconds(task) ?? 0) }
+    }
+
+    /// "Planned 9h 35m, 4h left": non-nil only when today's estimates don't fit in the rest of
+    /// the workday. Before the workday the whole day counts; after it (or on a day off) it stays quiet.
+    nonisolated static func overplan(plannedSeconds: Int, now: Date, work: ReminderSettings,
+                                     calendar: Calendar) -> (plannedMinutes: Int, leftMinutes: Int)? {
+        guard let window = ReminderScheduler.workingWindow(on: calendar.startOfDay(for: now), settings: work,
+                                                           calendar: calendar),
+              now < window.end else { return nil }
+        let left = Int(window.end.timeIntervalSince(max(now, window.start)))
+        guard plannedSeconds > left else { return nil }
+        return (DurationText.ceilMinutes(plannedSeconds), DurationText.floorMinutes(left))
     }
 
     /// Starts the first `.todo` task of today. Returns false if there is none.
@@ -395,6 +489,7 @@ final class TaskStore {
     /// The Mac is going to sleep or the screen got locked: bank the active task's time so far.
     /// The task stays active, but time away (lunch, a task left running overnight) isn't work.
     func systemWillSleep() {
+        onAway?()
         guard let active = activeTask, let startedAt = active.startedAt else { return }
         tick()
         active.spentSeconds += max(0, Int(currentDate.timeIntervalSince(startedAt)))
@@ -404,6 +499,7 @@ final class TaskStore {
 
     /// Back from sleep / unlocked: the active task's clock resumes from now.
     func systemDidWake() {
+        defer { onBack?() }
         tick()
         if let active = activeTask, active.startedAt == nil {
             active.startedAt = currentDate

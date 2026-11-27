@@ -29,8 +29,24 @@ extension AppEnvironment {
                 return warnings.count == 1 ? reset.formatted(style) : "\(warning.window) at \(reset.formatted(style))"
             }
         }
-        let message = resets.isEmpty ? nil : (warnings.count == 1 ? "Resets " : "Resets: ") + resets.joined(separator: " · ")
-        notifyBubble.show(title: title, message: message)
+        limitPlanBubble.show(title: title, resets: resets.isEmpty ? nil : resets.joined(separator: " · "))
+    }
+
+    /// Seconds of workday left now (the whole day before it starts), nil after it / on a day off.
+    func workdayLeftSeconds(now: Date = .now) -> Int? {
+        guard let window = workWindow(now: now), now < window.end else { return nil }
+        return Int(window.end.timeIntervalSince(max(now, window.start)))
+    }
+
+    /// Today's working hours (Settings → Water), nil on a day off.
+    func workWindow(now: Date = .now) -> (start: Date, end: Date)? {
+        let cal = Calendar.current
+        return ReminderScheduler.workingWindow(on: cal.startOfDay(for: now), settings: settings.reminderSettings, calendar: cal)
+    }
+
+    func fitToToday() {
+        guard let left = workdayLeftSeconds() else { return }
+        taskStore.fitToToday(leftSeconds: left)
     }
 
     func perform(_ action: OrbiAction) {
@@ -43,6 +59,10 @@ extension AppEnvironment {
             taskStore.startNext()
         case .taskComplete:
             taskStore.completeActive()
+        case let .taskTomorrow(title):
+            if !taskStore.moveToTomorrow(title: title) { Self.urlLog.info("task/tomorrow: no todo task titled that") }
+        case .taskFit:
+            fitToToday()
         case let .taskAdd(title, minutes, day, project):
             taskStore.add(title: title, estimatedMinutes: minutes,
                           on: day.resolve(now: .now, calendar: .current), project: project)
@@ -76,6 +96,10 @@ extension AppEnvironment {
             showLimitWarnings(warnings)
         case .capture:
             Self.urlLog.info("orbi://capture arrives with the quick-capture panel (Phase 4)")
+        }
+        switch action {
+        case .agentLog, .agentStart, .agentStop: whileAgentWorks.agentsChanged()
+        default: break
         }
     }
 }

@@ -25,6 +25,10 @@ enum OrbiAction: Equatable, Sendable {
     case waterUndo
     case taskStartNext
     case taskComplete
+    /// Moves today's todo task with this title to tomorrow.
+    case taskTomorrow(title: String)
+    /// Moves what doesn't fit in the rest of the workday to tomorrow.
+    case taskFit
     /// `project`: the agent project (folder name) the task belongs to; an agent starting there starts it.
     case taskAdd(title: String, minutes: Int?, day: PlannedDay, project: String? = nil)
     case readingSave(url: URL, title: String?)
@@ -118,6 +122,12 @@ enum URLRouter {
         case "water/undo": return .success(.waterUndo)
         case "task/start-next": return .success(.taskStartNext)
         case "task/complete": return .success(.taskComplete)
+        case "task/fit": return .success(.taskFit)
+        case "task/tomorrow":
+            guard let title = query["title"]?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty else {
+                return .failure(.missingParameter("title"))
+            }
+            return .success(.taskTomorrow(title: String(title.prefix(maxTitleLength))))
         case "reading/open-next": return .success(.readingOpenNext)
         case "capture": return .success(.capture)
         case "task/add": return parseTaskAdd(query)

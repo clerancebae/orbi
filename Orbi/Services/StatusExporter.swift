@@ -63,6 +63,11 @@ struct StatusSnapshot: Codable, Equatable, Sendable {
     /// Sessions in the middle of a turn.
     var agentsRunning: [Running] = []
     var agentsToday: AgentDayStats?
+    /// Remaining estimates of today's open tasks, and today's workday window (nil on a day off).
+    /// Start / end rather than "minutes left", so the file needn't be rewritten every minute.
+    var plannedMin: Int? = nil
+    var workStart: Date? = nil
+    var workEnd: Date? = nil
     var week: WeekSummary?
 
     struct Running: Codable, Equatable, Sendable {

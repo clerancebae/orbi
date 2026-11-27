@@ -1,9 +1,12 @@
+import AppKit
 import SwiftUI
 
 /// Panel section: what your AI agents did. Permission requests with your answer, finished
 /// turns with the agent's last message and your reply. Click a row to read the full text.
 struct AgentsSection: View {
     @Environment(AgentLogStore.self) private var store
+    @Environment(TaskStore.self) private var tasks
+    @State private var copied = false
     @Environment(AgentConnections.self) private var connections
     @State private var expanded: Set<String> = []
     @State private var showAll = false
@@ -21,10 +24,20 @@ struct AgentsSection: View {
             }
 
             if let summary = Self.summary(store.today) {
-                Text(summary)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Button { copyReport() } label: {
+                        Label(copied ? "Copied" : "Report", systemImage: copied ? "checkmark" : "doc.on.clipboard")
+                    }
+                    .buttonStyle(.borderless)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .help("Copy today as a standup note: agent work per project, tasks done, what's next")
+                }
             }
 
             ForEach(store.running) { agent in
@@ -68,6 +81,16 @@ struct AgentsSection: View {
         }
     }
 
+    private func copyReport() {
+        let input = DailyReport.Input(date: .now, stats: store.today, finished: store.finishedToday,
+                                      done: tasks.doneTasks.map(\.title),
+                                      next: tasks.openTasks.prefix(3).map(\.title))
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(DailyReport.text(input), forType: .string)
+        copied = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+    }
+
     /// "Today: 2h 10m · 14 turns · 230k tokens". Approvals and replies show on the rows themselves.
     static func summary(_ s: AgentDayStats) -> String? {
         guard s.turns > 0 else { return nil }
@@ -94,7 +117,7 @@ struct AgentsSection: View {
     }
 }
 
-/// Claude plan limits, in the section header: "5h ▬▬▭ 60% · Week ▬▬▬ 81%" (what's left). Reset times on hover.
+/// Claude plan limits, in the section header: "5h ▬▭▭ 23% · Week ▬▭▭ 11%" (used, same as Claude's /usage and the status line). Reset times on hover.
 private struct LimitsView: View {
     let limits: UsageLimits
 
@@ -123,20 +146,20 @@ private struct LimitsView: View {
             Capsule().fill(.quaternary)
                 .overlay(alignment: .leading) {
                     GeometryReader { g in
-                        Capsule().fill(color(used)).frame(width: g.size.width * CGFloat(100 - used) / 100)
+                        Capsule().fill(color(used)).frame(width: g.size.width * CGFloat(used) / 100)
                     }
                 }
                 .frame(width: 40, height: 4)
-            Text("\(100 - used)%").monospacedDigit()
+            Text("\(used)%").monospacedDigit()
         }
         .help(helpText(title, used: used, reset: reset))
     }
 
     private func color(_ used: Int) -> Color { used >= 90 ? .red : used >= 70 ? .orange : .green }
 
-    /// "5h: 60% left, resets 14:30" (or "Mon 09:00" when it's not today).
+    /// "5h: 23% used, resets 14:30" (or "Mon 09:00" when it's not today).
     private func helpText(_ title: String, used: Int, reset: Date?) -> String {
-        var text = "Claude \(title): \(100 - used)% left"
+        var text = "Claude \(title): \(used)% used"
         if let reset, reset > .now {
             let style: Date.FormatStyle = Calendar.current.isDateInToday(reset)
                 ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()

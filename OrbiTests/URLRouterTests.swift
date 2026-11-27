@@ -147,3 +147,11 @@ struct NotifyRouteTests {
                 == .success(.notify(title: "x", message: nil, sticky: false, app: "com.microsoft.VSCode")))
     }
 }
+
+extension URLRouterTests {
+    @Test func planRoutes() {
+        #expect(parse("orbi://task/fit") == .success(.taskFit))
+        #expect(parse("orbi://task/tomorrow?title=Read%20papers") == .success(.taskTomorrow(title: "Read papers")))
+        #expect(parse("orbi://task/tomorrow?title=%20") == .failure(.missingParameter("title")))
+    }
+}

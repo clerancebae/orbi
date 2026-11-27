@@ -33,6 +33,14 @@ struct SettingsView: View {
                 }
                 Toggle("Reply from the “finished” bubble", isOn: $settings.agentReplies)
                     .help("Off: a plain “finished” bubble instead of one with a reply field")
+                if settings.agentReplies {
+                    TextField("Quick replies", text: $settings.quickReplies,
+                              prompt: Text("One per line. Empty: Continue / Commit it / Run the tests / Shorter"),
+                              axis: .vertical)
+                        .lineLimit(2...6)
+                    Text("One-tap buttons in the “finished” bubble. Yes / No (or 1 / 2 / 3) are added when the agent ends with a question.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Toggle("Keyboard shortcuts for agent bubbles", isOn: $settings.bubbleHotkeys)
                     .help("Only while a bubble is open")
                 Text("From any app: ⌥⌘Y allows, ⌥⌘N denies, ⌥⌘R jumps into the reply field. "
@@ -61,6 +69,19 @@ struct SettingsView: View {
                         }
                     }
                 }
+            }
+
+            Section("Tasks") {
+                Toggle("Remind me about tasks I haven't started", isOn: $settings.taskNudgeEnabled)
+                Picker("Every", selection: $settings.taskNudgeHours) {
+                    ForEach([2, 3, 4, 5, 6, 8], id: \.self) { Text("\($0) hours").tag($0) }
+                }
+                .disabled(!settings.taskNudgeEnabled)
+                Text("When you open your Mac and every few hours during working hours, only if no task is running.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Suggest a short task while an agent works", isOn: $settings.suggestWhileAgentsWork)
+                Text("After 2 minutes of an agent turn, if no task is running. Start it, or give it to Claude (a subagent does it when the turn ends). At most every 30 minutes.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Focus") {

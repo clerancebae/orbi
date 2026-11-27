@@ -12,6 +12,7 @@ final class AskBubble {
     private let presenter: BubblePresenter
     private let agentLog: AgentLogStore
     private let hotkeysEnabled: () -> Bool
+    private let quickReplies: () -> [String]
     private let log = Logger(subsystem: "com.berke.Orbi", category: "AskBubble")
 
     /// Open questions, oldest first; the global shortcuts act on the newest of each kind.
@@ -23,7 +24,9 @@ final class AskBubble {
     }
     private var open: [OpenAsk] = []
 
-    init(presenter: BubblePresenter, log agentLog: AgentLogStore, hotkeysEnabled: @escaping () -> Bool = { true }) {
+    init(presenter: BubblePresenter, log agentLog: AgentLogStore, hotkeysEnabled: @escaping () -> Bool = { true },
+         quickReplies: @escaping () -> [String] = { [] }) {
+        self.quickReplies = quickReplies
         self.presenter = presenter
         self.agentLog = agentLog
         self.hotkeysEnabled = hotkeysEnabled
@@ -59,8 +62,9 @@ final class AskBubble {
             self.forget(ask.id)
         }
         let shortcuts = hotkeysEnabled()
+        let replies = ask.kind == .reply ? QuickReplies.suggest(lastMessage: ask.detail, presets: quickReplies()) : []
         presenter.show(key: key, sound: sound, interactive: true) { _ in
-            AskView(ask: ask, focus: focus, shortcuts: shortcuts, answer: respond)
+            AskView(ask: ask, focus: focus, shortcuts: shortcuts, quickReplies: replies, answer: respond)
         }
         open.removeAll { $0.id == ask.id }
         open.append(OpenAsk(id: ask.id, kind: ask.kind, respond: respond, focus: focus))
@@ -139,6 +143,8 @@ private struct AskView: View {
     let focus: AskFocus
     /// Show the global shortcut hints.
     let shortcuts: Bool
+    /// One-tap replies (sent as is).
+    let quickReplies: [String]
     let answer: (AskBubble.Action, String?) -> Void
     @State private var reply = ""
     @FocusState private var replyFocused: Bool
@@ -209,9 +215,16 @@ private struct AskView: View {
             .focused($replyFocused)
             .onSubmit(send)
             .onChange(of: focus.requests) { _, _ in replyFocused = true }
+        if !quickReplies.isEmpty {
+            FlowLayout(spacing: 6) {
+                ForEach(quickReplies, id: \.self) { text in
+                    Button(text) { answer(.reply, text) }
+                        .controlSize(.small)
+                        .help("Send “\(text)”")
+                }
+            }
+        }
         HStack(spacing: 8) {
-            Button("Continue") { answer(.reply, "Continue.") }
-                .help("Tell the agent to keep going")
             Spacer()
             Button("Done") { answer(.dismiss, nil) }
             Button("Send", action: send)

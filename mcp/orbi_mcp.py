@@ -114,6 +114,30 @@ def local_time(iso):
     return then.astimezone().strftime("%H:%M")
 
 
+def parse_utc(iso):
+    try:
+        return datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def workday_text(s, now=None):
+    """'Workday: 4h left (until 18:00), 9h 35m of estimates still open: over by 5h 35m.'"""
+    start, end = parse_utc(s.get("workStart")), parse_utc(s.get("workEnd"))
+    planned = s.get("plannedMin")
+    if not end or planned is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    if now >= end:
+        return "Workday: over for today (ended %s)." % end.astimezone().strftime("%H:%M")
+    left = int((end - max(now, start or now)).total_seconds() // 60)
+    text = "Workday: %s left (until %s), %s of estimates still open" % (
+        minutes_text(left), end.astimezone().strftime("%H:%M"), minutes_text(planned))
+    if planned > left:
+        return text + ": over by %s." % minutes_text(planned - left)
+    return text + "."
+
+
 def summarize(s):
     lines = []
     if s.get("activeTask"):
@@ -146,6 +170,10 @@ def summarize(s):
         if t.get("agentMin"):
             extra.append("agent worked %s on it today" % minutes_text(t["agentMin"]))
         lines.append("  %s %s%s" % (mark, t.get("title", ""), (" (" + ", ".join(extra) + ")") if extra else ""))
+
+    workday = workday_text(s)
+    if workday:
+        lines.append(workday)
 
     upcoming = s.get("upcoming") or []
     if upcoming:
@@ -292,6 +320,30 @@ def simple_action(route, done_text):
     return run
 
 
+def tool_move_to_tomorrow(args):
+    titles = args.get("titles")
+    if not isinstance(titles, list) or not titles:
+        raise ToolError("Provide a non-empty list of task titles.")
+    if len(titles) > 30:
+        raise ToolError("At most 30 tasks at once.")
+    clean = [str(t).strip() for t in titles if str(t).strip()]
+    if not clean:
+        raise ToolError("Titles must not be empty.")
+    before = read_status()
+    today = {t.get("title", "").strip().lower() for t in (before.get("tasks") or []) if t.get("status") == "todo"}
+    missing = [t for t in clean if t.lower() not in today]
+    urls = [orbi_url("task/tomorrow", title=t) for t in clean if t.lower() in today]
+    status = None
+    for url in urls:
+        status = open_url(url)
+    if DRY_RUN:
+        return "Dry run, would open:\n" + "\n".join(urls)
+    text = "Moved to tomorrow: %s" % (", ".join(t for t in clean if t.lower() in today) or "nothing")
+    if missing:
+        text += "\nNot found among today's not-started tasks (use the exact title): %s" % ", ".join(missing)
+    return "%s\n\n%s" % (text, summarize(status) if status else "")
+
+
 def tool_save_for_later(args):
     url = (args.get("url") or "").strip()
     if not (url.startswith("http://") or url.startswith("https://")):
@@ -370,6 +422,29 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"title": "Complete active task", "destructiveHint": False},
         "handler": simple_action("task/complete", "Completed the active task."),
+    },
+    {
+        "name": "move_tasks_to_tomorrow",
+        "description": "Move some of today's not-started tasks to tomorrow, by exact title. Use when planning "
+                       "the user's day: call get_status first (its 'Workday' line says how much time is left vs. "
+                       "the open estimates), pick what doesn't fit or can wait, say why, then move them.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"titles": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 30}},
+            "required": ["titles"],
+            "additionalProperties": False,
+        },
+        "annotations": {"title": "Move tasks to tomorrow", "destructiveHint": False},
+        "handler": tool_move_to_tomorrow,
+    },
+    {
+        "name": "fit_today",
+        "description": "Keep today's tasks in list order while their estimates fit in the rest of the workday "
+                       "and move everything after that to tomorrow (the running task stays). The quick version "
+                       "of planning; prefer move_tasks_to_tomorrow when you can judge priorities.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {"title": "Fit today", "destructiveHint": False},
+        "handler": simple_action("task/fit", "Moved what doesn't fit today to tomorrow."),
     },
     {
         "name": "log_water",

@@ -22,6 +22,10 @@ final class AppEnvironment {
     let readingStore: ReadingStore
     let readingNudgeBubble: ReadingNudgeBubble
     let readingNudge: ReadingNudgeScheduler
+    let taskNudgeBubble: TaskNudgeBubble
+    let taskNudge: TaskNudgeScheduler
+    let whileAgentWorks: WhileAgentWorks
+    let limitPlanBubble: LimitPlanBubble
     let notifyBubble: NotifyBubble
     let askBubble: AskBubble
     let agentLog: AgentLogStore
@@ -83,7 +87,8 @@ final class AppEnvironment {
         notifyBubble = NotifyBubble(presenter: bubbles)
         agentLog = AgentLogStore(fileURL: demoBubble ? nil : SharedContainer.agentLogURL,
                                  queueDirectory: demoBubble ? nil : SharedContainer.queueDirectory)
-        askBubble = AskBubble(presenter: bubbles, log: agentLog, hotkeysEnabled: { settings.bubbleHotkeys })
+        askBubble = AskBubble(presenter: bubbles, log: agentLog, hotkeysEnabled: { settings.bubbleHotkeys },
+                              quickReplies: { settings.quickReplyList })
         agentConnections = AgentConnections(replies: { settings.agentReplies })
         // Only the installed copy repairs hook paths, so a debug build never redirects them.
         if !demoBubble, Bundle.main.bundlePath.hasPrefix("/Applications/") {
@@ -97,6 +102,27 @@ final class AppEnvironment {
             lastCheckedDay: { settings.lastReadingNudgeDay },
             setLastCheckedDay: { settings.lastReadingNudgeDay = $0 },
             quiet: quiet
+        )
+
+        let taskNudgeBubble = TaskNudgeBubble(presenter: bubbles, store: taskStore, settings: settings)
+        self.taskNudgeBubble = taskNudgeBubble
+        taskNudge = TaskNudgeScheduler(
+            config: { settings.taskNudgeConfig },
+            summary: { tasks.waitingSummary() },
+            post: { taskNudgeBubble.show($0) },
+            lastNudge: { settings.lastTaskNudge },
+            setLastNudge: { settings.lastTaskNudge = $0 }
+        )
+
+        limitPlanBubble = LimitPlanBubble(presenter: bubbles, tasks: taskStore)
+        let meanwhileBubble = WhileAgentWorksBubble(presenter: bubbles, tasks: taskStore, agents: agentLog)
+        let agentLog = self.agentLog
+        whileAgentWorks = WhileAgentWorks(
+            enabled: { settings.suggestWhileAgentsWork },
+            running: { agentLog.running },
+            hasActiveTask: { tasks.activeTask != nil },
+            todo: { tasks.openTasks.filter { $0.status == .todo }.map { ($0.title, $0.estimatedMinutes) } },
+            post: { meanwhileBubble.show(agent: $0, pick: $1) }
         )
 
         statusExporter = demoBubble ? nil : StatusExporter(fileURL: SharedContainer.statusFileURL) {
@@ -160,6 +186,14 @@ final class AppEnvironment {
         taskStore.onActiveChange = { active in if !active { quietEnded() } }
         settings.onFocusModeChange = { [weak settings] in if settings?.focusMode == false { quietEnded() } }
         readingNudge.rearm()
+        // Not in demo / screenshot runs (no status exporter there): their throwaway tasks shouldn't trigger it.
+        if statusExporter != nil {
+            let taskNudge = self.taskNudge
+            settings.onTaskNudgeChange = { [weak taskNudge] in taskNudge?.rearm() }
+            taskStore.onAway = { [weak taskNudge] in taskNudge?.systemWillSleep() }
+            taskStore.onBack = { [weak taskNudge] in taskNudge?.systemDidWake() }
+            taskNudge.rearm()
+        }
         statusExporter?.start()
 
         let handler: @Sendable (Notification) -> Void = { [weak self] _ in

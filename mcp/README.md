@@ -10,6 +10,8 @@ Claude starts it on demand over stdio; it uses nothing while idle.
 | `get_status` | Today's tasks, active task + time left, later-day tasks, water, next event, read-later + recently read, recent agent activity | reads `status.json` |
 | `add_tasks` | Add 1–30 tasks (title, optional `minutes`, optional `date`: today / tomorrow / YYYY-MM-DD) | `orbi://task/add` |
 | `start_next_task`, `complete_active_task` | Task timer control | `orbi://task/start-next`, `task/complete` |
+| `move_tasks_to_tomorrow` | Move today's not-started tasks to tomorrow by exact title (for "plan my day"; `get_status` has a Workday line: time left vs. open estimates) | `orbi://task/tomorrow?title=` |
+| `fit_today` | Keep tasks in order while they fit in the rest of the workday, move the rest to tomorrow | `orbi://task/fit` |
 | `log_water`, `undo_water` | Water | `orbi://water/add`, `water/undo` |
 | `save_for_later`, `open_next_reading` | Read later | `orbi://reading/save`, `reading/open-next` |
 | `notify` | Show a bubble under the menu bar icon (e.g. "Claude finished ✓" when asked to ping at the end) | `orbi://notify` (doesn't wait for `status.json`) |
