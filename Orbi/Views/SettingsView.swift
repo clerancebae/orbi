@@ -154,7 +154,8 @@ struct SettingsView: View {
             #endif
         }
         .formStyle(.grouped)
-        .frame(width: 440)
+        // Fixed height: the grouped Form scrolls inside it. Sized to content, the window grew past the screen.
+        .frame(width: 440, height: 640)
         .fixedSize(horizontal: false, vertical: true)
         .task { await notifications.refreshAuthorization() }
         .onAppear { agents.refresh() }
