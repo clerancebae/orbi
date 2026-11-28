@@ -58,7 +58,7 @@ Working with agents means a lot of waiting and a lot of window switching. You st
 - **See what your agent did.** The **Agents** list at the top of Orbi's panel keeps every finished turn (with Claude's last message), every permission request (with your answer) and your replies. Click a row to read it in full, or ask your agent "what did you do today?" over MCP.
 - **"Agent finished" bubble.** A small bubble under the menu bar icon when Claude Code, Gemini CLI, Codex or OpenCode finishes a turn longer than a minute: *"Claude finished ✓ · my-project · 7 min"*. Short replies stay quiet.
 - **MCP server.** Claude (Desktop and Code), Gemini CLI, Cursor, VS Code and any other MCP client can read your day and act on it: "plan my day: API docs 45m, review PR 20m", "start the next task", "save this link for later".
-- **Ping on request.** In chats without hooks (Claude Desktop), say "notify me on Orbi when you're done" and the agent calls the `notify` tool.
+- **Pings without hooks too.** In clients that have no hooks (Claude Desktop, VS Code…), the MCP server tells the agent to call `notify` when it finishes real work or needs you, so you get the same bubble without asking. Quick chat replies stay quiet. Hook-based clients (Claude Code, Codex…) don't get this rule, so there are never two bubbles.
 - **Zero-setup server.** One Python file, standard library only, runs on the macOS system Python. It starts only when the agent needs it.
 
 ### For you, while the agent works

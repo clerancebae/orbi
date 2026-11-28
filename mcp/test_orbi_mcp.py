@@ -67,6 +67,16 @@ class Tests(unittest.TestCase):
             self.assertNotIn("handler", t)
             self.assertEqual(t["inputSchema"]["type"], "object")
 
+    def test_auto_notify_only_without_hooks(self):
+        def instructions(client):
+            init = dict(INIT, params=dict(INIT["params"], clientInfo={"name": client, "version": "1"}))
+            return session([init])[0]["result"]["instructions"]
+        self.assertIn("call notify", instructions("claude-ai"))
+        self.assertIn("call notify", instructions("Visual Studio Code"))
+        self.assertNotIn("call notify", instructions("claude-code"))
+        self.assertNotIn("call notify", instructions("codex-mcp-client"))
+        self.assertIn("get_status", instructions("claude-code"))
+
     def test_unknown_protocol_falls_back_to_latest(self):
         init = json.loads(json.dumps(INIT))
         init["params"]["protocolVersion"] = "1999-01-01"

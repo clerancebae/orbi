@@ -485,7 +485,8 @@ TOOLS = [
     {
         "name": "notify",
         "description": "Show a small bubble under Orbi's menu bar icon (closes itself after 10 s, with a sound). "
-                       "Use it when the user asks to be pinged, e.g. at the end of a long answer or task: "
+                       "Use it when the user asks to be pinged, or as the server instructions describe (end of real work, "
+                       "or when you need the user): "
                        "title like 'Claude finished ✓', message a few words about what's done.",
         "inputSchema": {
             "type": "object",
@@ -504,6 +505,25 @@ TOOLS_BY_NAME = {t["name"]: t for t in TOOLS}
 
 
 # ---------------------------------------------------------------- JSON-RPC over stdio
+
+BASE_INSTRUCTIONS = ("Orbi is the user's macOS menu bar planner (tasks with timers, water, read-later). "
+                     "Call get_status before answering questions about their day.")
+# Clients where Orbi pings through hooks instead (see agent_hook.py). They don't get the
+# auto-notify rule, or the user would see two bubbles per answer.
+HOOK_CLIENTS = ("claude-code", "codex", "gemini", "cursor", "opencode", "antigravity")
+AUTO_NOTIFY = (" This client has no hooks, so Orbi can't tell when you finish on its own: when you end a "
+               "turn after real work (several tool calls, a long task, or a wait the user wouldn't sit "
+               "through), or you stop to ask the user something they must answer, call notify as your last "
+               "step, title like 'Claude finished ✓' or 'Claude needs you', message a few words. Skip it for "
+               "quick chat replies, and never call it more than once per turn.")
+
+
+def server_instructions(client_info):
+    name = str((client_info or {}).get("name") or "").lower()
+    if any(h in name for h in HOOK_CLIENTS):
+        return BASE_INSTRUCTIONS
+    return BASE_INSTRUCTIONS + AUTO_NOTIFY
+
 
 def respond(msg_id, result=None, error=None):
     msg = {"jsonrpc": "2.0", "id": msg_id}
@@ -528,8 +548,7 @@ def handle(msg):
             "protocolVersion": version,
             "capabilities": {"tools": {"listChanged": False}},
             "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-            "instructions": "Orbi is the user's macOS menu bar planner (tasks with timers, water, read-later). "
-                            "Call get_status before answering questions about their day.",
+            "instructions": server_instructions(params.get("clientInfo")),
         })
     elif method == "ping":
         respond(msg_id, {})
