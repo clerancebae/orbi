@@ -29,6 +29,8 @@ struct QuickRepliesTests {
                 == ["Push et", "Devam et.", "Commitle.", "Testleri çalıştır.", "Daha kısa anlat."])
         let en = "Built and installed. Say “ship it” and I'll push.\nWant a changelog too?"
         #expect(QuickReplies.suggest(lastMessage: en, presets: ["Go"], turkish: false) == ["ship it", "Yes.", "No.", "Go"])
+        // "Say" at the start of a line, as agents usually write it.
+        #expect(QuickReplies.suggestedReplies("All tests pass.\n\nSay “ship it” to push, or open a PR?") == ["ship it"])
         // A plain quote is not a suggestion.
         #expect(QuickReplies.suggestedReplies("The error said \"file not found\" twice.").isEmpty)
     }

@@ -12,6 +12,13 @@ enum ScreenshotMode {
 
     private static var panelWindow: NSWindow?
 
+    /// Defaults for the screenshots (water and read later shown), kept apart from your real settings.
+    private static let sampleSettings: AppSettings = {
+        let name = "com.berke.Orbi.screenshots"
+        UserDefaults().removePersistentDomain(forName: name)
+        return AppSettings(defaults: UserDefaults(suiteName: name) ?? .standard)
+    }()
+
     static func run(_ env: AppEnvironment) {
         seed(env)
         // After launch, so the menu bar item exists for the bubbles to anchor to.
@@ -86,7 +93,7 @@ enum ScreenshotMode {
         env.askBubble.show(AgentAsk(
             id: "demo-reply", kind: .reply, title: "Claude finished ✓", message: "api · 7 min",
             detail: "Fixed the **flaky login test** (a race in the session mock) and added a regression test. "
-                + "All 214 tests pass.\n\nShould I open a PR?",
+                + "All 214 tests pass.\n\nSay “ship it” to push, or should I open a PR first?",
             context: AgentContext(session: "demo-3", agent: "Claude", project: "api", app: terminal)))
     }
 
@@ -97,7 +104,7 @@ enum ScreenshotMode {
     private static func showSettings(_ env: AppEnvironment) {
         let content = SettingsView()
             .environment(env.loginItems)
-            .environment(env.settings)
+            .environment(sampleSettings)
             .environment(env.calendar)
             .environment(env.notifications)
             .environment(env.reminders)
@@ -113,7 +120,7 @@ enum ScreenshotMode {
     private static func showPanel(_ env: AppEnvironment) {
         let content = PanelView(storeError: nil)
             .environment(env.loginItems)
-            .environment(env.settings)
+            .environment(sampleSettings)
             .environment(env.taskStore)
             .environment(env.waterStore)
             .environment(env.readingStore)

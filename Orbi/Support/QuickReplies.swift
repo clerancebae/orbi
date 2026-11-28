@@ -41,12 +41,13 @@ enum QuickReplies {
         var found: [String] = []
         for match in plain.matches(of: /["“”]([^"“”\n]{2,40})["“”]/) {
             let phrase = String(match.1).trimmingCharacters(in: .whitespaces)
+            // The words just before the quote, wherever the line starts ("…\n\nSay “ship it”").
             let head = plain[..<match.range.lowerBound].lowercased()
-                .trimmingCharacters(in: .whitespaces)
+                .split(whereSeparator: { $0.isWhitespace }).suffix(2).joined(separator: " ")
             let tailWord = plain[match.range.upperBound...].lowercased()
                 .trimmingCharacters(in: .whitespaces)
                 .split(separator: " ", maxSplits: 1).first.map(String.init) ?? ""
-            let spelled = before.contains { head.hasSuffix(" " + $0) || head == $0 } || after.contains(tailWord)
+            let spelled = before.contains { head == $0 || head.hasSuffix(" " + $0) } || after.contains(tailWord)
             guard spelled, !phrase.isEmpty, !found.contains(where: { same($0, phrase) }) else { continue }
             found.append(phrase)
             if found.count == 2 { break }

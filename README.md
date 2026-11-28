@@ -28,7 +28,7 @@
     <td valign="top"><img src="docs/assets/permission.png" width="300" alt="Permission bubble: Claude wants to use Bash, git push origin main, with Allow, Deny and Terminal buttons"></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/assets/reply.png" width="300" alt="Reply bubble: Claude finished, shows its last message and a reply field"></td>
+    <td valign="top"><img src="docs/assets/reply.png" width="300" alt="Reply bubble: Claude finished, shows its last message, a reply field and one-tap replies (the step Claude suggests first)"></td>
   </tr>
 </table>
 
