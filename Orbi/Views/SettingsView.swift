@@ -38,7 +38,12 @@ struct SettingsView: View {
                               prompt: Text("One per line. Empty: Continue / Commit it / Run the tests / Shorter"),
                               axis: .vertical)
                         .lineLimit(2...6)
-                    Text("One-tap buttons in the “finished” bubble. Yes / No (or 1 / 2 / 3) are added when the agent ends with a question.")
+                    Picker("Reply language", selection: $settings.replyLanguage) {
+                        Text("Auto (agent's language)").tag(ReplyLanguage.auto)
+                        Text("English").tag(ReplyLanguage.english)
+                        Text("Türkçe").tag(ReplyLanguage.turkish)
+                    }
+                    Text("One-tap buttons in the “finished” bubble. The step the agent suggests (say “push it”) comes first; Yes / No (or 1 / 2 / 3) are added when it ends with a question.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Keyboard shortcuts for agent bubbles", isOn: $settings.bubbleHotkeys)

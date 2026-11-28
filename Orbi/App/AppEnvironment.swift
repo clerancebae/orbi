@@ -88,7 +88,8 @@ final class AppEnvironment {
         agentLog = AgentLogStore(fileURL: demoBubble ? nil : SharedContainer.agentLogURL,
                                  queueDirectory: demoBubble ? nil : SharedContainer.queueDirectory)
         askBubble = AskBubble(presenter: bubbles, log: agentLog, hotkeysEnabled: { settings.bubbleHotkeys },
-                              quickReplies: { settings.quickReplyList })
+                              quickReplies: { settings.quickReplyList },
+                              replyLanguage: { settings.replyLanguage })
         agentConnections = AgentConnections(replies: { settings.agentReplies })
         // Only the installed copy repairs hook paths, so a debug build never redirects them.
         if !demoBubble, Bundle.main.bundlePath.hasPrefix("/Applications/") {

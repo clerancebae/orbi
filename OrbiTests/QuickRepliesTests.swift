@@ -22,4 +22,21 @@ struct QuickRepliesTests {
                 == ["Ship it"])
         #expect(QuickReplies.suggest(lastMessage: nil, presets: []) == QuickReplies.defaultsEnglish)
     }
+
+    @Test func agentsSuggestedStepComesFirst() {
+        let tr = "Commit yerel duruyor. **\"Push et\"** dersen gönderirim."
+        #expect(QuickReplies.suggest(lastMessage: tr, presets: [])
+                == ["Push et", "Devam et.", "Commitle.", "Testleri çalıştır.", "Daha kısa anlat."])
+        let en = "Built and installed. Say “ship it” and I'll push.\nWant a changelog too?"
+        #expect(QuickReplies.suggest(lastMessage: en, presets: ["Go"]) == ["ship it", "Yes.", "No.", "Go"])
+        // A plain quote is not a suggestion.
+        #expect(QuickReplies.suggestedReplies("The error said \"file not found\" twice.").isEmpty)
+    }
+
+    @Test func pickedLanguageWins() {
+        #expect(QuickReplies.suggest(lastMessage: "Bitti. Commit'leyeyim mi?", presets: [], language: .english)
+                == ["Yes.", "No.", "Continue.", "Commit it.", "Run the tests."])
+        #expect(QuickReplies.suggest(lastMessage: "Done. Push?", presets: [], language: .turkish)
+                == ["Evet.", "Hayır.", "Devam et.", "Commitle.", "Testleri çalıştır."])
+    }
 }
