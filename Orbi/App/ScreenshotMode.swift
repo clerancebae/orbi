@@ -18,6 +18,7 @@ enum ScreenshotMode {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             showBubbles(env)
             showPanel(env)
+            if ProcessInfo.processInfo.arguments.contains("-OrbiScreenshotSettings") { showSettings(env) }
         }
     }
 
@@ -90,6 +91,25 @@ enum ScreenshotMode {
     }
 
     /// The real panel content in a plain window, styled like the menu bar dropdown.
+    private static var settingsWindow: NSWindow?
+
+    /// `-OrbiScreenshotSettings`: also the Settings form, in a normal window to the right of the panel.
+    private static func showSettings(_ env: AppEnvironment) {
+        let content = SettingsView()
+            .environment(env.loginItems)
+            .environment(env.settings)
+            .environment(env.calendar)
+            .environment(env.notifications)
+            .environment(env.reminders)
+            .environment(env.agentConnections)
+        let window = NSWindow(contentRect: NSRect(x: 520, y: 80, width: 520, height: 720),
+                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.title = "Orbi Settings"
+        window.contentView = NSHostingView(rootView: content)
+        window.orderFrontRegardless()
+        settingsWindow = window
+    }
+
     private static func showPanel(_ env: AppEnvironment) {
         let content = PanelView(storeError: nil)
             .environment(env.loginItems)

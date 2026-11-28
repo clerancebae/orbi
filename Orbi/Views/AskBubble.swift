@@ -175,25 +175,34 @@ private struct AskView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
         }
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             Button { answer(.terminal, nil) } label: { Image(systemName: "terminal") }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .help("Answer in the terminal instead")
             if shortcuts {
-                Text("\(HotKeyService.Key.allow.label) / \(HotKeyService.Key.deny.label)")
-                    .font(.caption2).foregroundStyle(.tertiary)
-                    .help("Allow / Deny from any app")
+                // Shown only when it fits on one line next to the buttons.
+                ViewThatFits(in: .horizontal) {
+                    Text("\(HotKeyService.Key.allow.label) / \(HotKeyService.Key.deny.label)")
+                        .font(.caption2).foregroundStyle(.tertiary)
+                        .fixedSize()
+                        .help("Allow / Deny from any app")
+                    Color.clear.frame(width: 0, height: 0)
+                }
             }
             Spacer()
+            // Buttons keep their full label (Turkish ones are longer); the shortcut hint gives way.
             Button("Deny") { answer(.deny, nil) }
+                .fixedSize()
                 .help(shortcuts ? "Deny (\(HotKeyService.Key.deny.label) from any app)" : "Deny")
             if let rule = ask.alwaysRule {
                 Button("Always") { answer(.always, nil) }
+                    .fixedSize()
                     .help("Allow, and don't ask again for \(rule) in this project")
             }
             Button("Allow") { answer(.allow, nil) }
                 .buttonStyle(.borderedProminent)
+                .fixedSize()
                 .help(shortcuts ? "Allow (\(HotKeyService.Key.allow.label) from any app)" : "Allow")
         }
     }
