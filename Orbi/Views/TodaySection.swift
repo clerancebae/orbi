@@ -238,10 +238,10 @@ private struct TaskRow: View {
 
     /// "When an agent starts in api, this task starts. Agent today: 25m".
     private func agentHelp(_ project: String) -> String {
-        var text = "When an agent starts working in \(project) and nothing is running, this task starts."
+        var text = String(localized: "When an agent starts working in \(project) and nothing is running, this task starts.")
         let seconds = (agents.today.projectSeconds ?? [:])
             .filter { TaskStore.sameProject($0.key, project) }.values.reduce(0, +)
-        if seconds >= 60 { text += " Agent time today: \(DurationText.minutes(DurationText.floorMinutes(seconds)))." }
+        if seconds >= 60 { text += String(localized: " Agent time today: \(DurationText.minutes(DurationText.floorMinutes(seconds))).") }
         return text
     }
 

@@ -69,6 +69,8 @@ struct StatusSnapshot: Codable, Equatable, Sendable {
     var workStart: Date? = nil
     var workEnd: Date? = nil
     var week: WeekSummary?
+    /// Orbi's language ("en" / "tr"), so the hook script titles its bubbles to match.
+    var language: String? = nil
 
     struct Running: Codable, Equatable, Sendable {
         var agent: String

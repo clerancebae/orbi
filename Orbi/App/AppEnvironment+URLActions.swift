@@ -20,13 +20,13 @@ extension AppEnvironment {
     /// "Claude 5-hour limit: 80% used" · "Resets 14:30".
     private func showLimitWarnings(_ warnings: [LimitWarning]) {
         guard !warnings.isEmpty else { return }
-        let title = "Claude " + warnings.map { "\($0.window) limit: \($0.percent)% used" }.joined(separator: " · ")
+        let title = "Claude " + warnings.map { String(localized: "\($0.window) limit: \($0.percent)% used") }.joined(separator: " · ")
         let resets = warnings.compactMap { warning in
             warning.reset.map { reset in
                 let style: Date.FormatStyle = Calendar.current.isDateInToday(reset)
                     ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()
                 // One window: "Resets Sun 02:00"; two: "Resets: 5-hour at 14:30 · weekly at Mon 09:00".
-                return warnings.count == 1 ? reset.formatted(style) : "\(warning.window) at \(reset.formatted(style))"
+                return warnings.count == 1 ? reset.formatted(style) : String(localized: "\(warning.window) at \(reset.formatted(style))")
             }
         }
         limitPlanBubble.show(title: title, resets: resets.isEmpty ? nil : resets.joined(separator: " · "))

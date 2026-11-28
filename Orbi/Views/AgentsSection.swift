@@ -96,16 +96,16 @@ struct AgentsSection: View {
         guard s.turns > 0 else { return nil }
         var parts: [String] = []
         if s.seconds >= 60 { parts.append(DurationText.minutes(DurationText.floorMinutes(s.seconds))) }
-        parts.append(s.turns == 1 ? "1 turn" : "\(s.turns) turns")
+        parts.append(s.turns == 1 ? String(localized: "1 turn") : String(localized: "\(s.turns) turns"))
         if let tokens = s.tokens, tokens > 0 { parts.append(tokenText(tokens)) }
-        return "Today: " + parts.joined(separator: " · ")
+        return String(localized: "Today: ") + parts.joined(separator: " · ")
     }
 
     /// "850 tokens", "12k tokens", "1.4M tokens".
     static func tokenText(_ n: Int) -> String {
-        if n >= 1_000_000 { return String(format: "%.1fM tokens", Double(n) / 1_000_000) }
-        if n >= 1000 { return "\(Int((Double(n) / 1000).rounded()))k tokens" }
-        return "\(n) tokens"
+        if n >= 1_000_000 { return String(format: String(localized: "%.1fM tokens"), Double(n) / 1_000_000) }
+        if n >= 1000 { return String(localized: "\(Int((Double(n) / 1000).rounded()))k tokens") }
+        return String(localized: "\(n) tokens")
     }
 
     private func rows(_ events: [AgentEvent]) -> some View {
@@ -159,11 +159,11 @@ private struct LimitsView: View {
 
     /// "5h: 23% used, resets 14:30" (or "Mon 09:00" when it's not today).
     private func helpText(_ title: String, used: Int, reset: Date?) -> String {
-        var text = "Claude \(title): \(used)% used"
+        var text = String(localized: "Claude \(title): \(used)% used")
         if let reset, reset > .now {
             let style: Date.FormatStyle = Calendar.current.isDateInToday(reset)
                 ? .dateTime.hour().minute() : .dateTime.weekday(.abbreviated).hour().minute()
-            text += ", resets \(reset.formatted(style))"
+            text += String(localized: ", resets \(reset.formatted(style))")
         }
         return text
     }
@@ -316,10 +316,10 @@ private struct AgentEventRow: View {
     /// Only a denial is coloured; the rest stays quiet.
     private var badge: (text: String, color: Color)? {
         switch event.outcome {
-        case .allowed: ("Allowed", .secondary)
-        case .denied: ("Denied", .red)
-        case .terminal, .elsewhere: ("Terminal", .secondary)
-        case .replied: ("Replied", .secondary)
+        case .allowed: (String(localized: "Allowed"), .secondary)
+        case .denied: (String(localized: "Denied"), .red)
+        case .terminal, .elsewhere: (String(localized: "Terminal"), .secondary)
+        case .replied: (String(localized: "Replied"), .secondary)
         case .dismissed, nil: nil
         }
     }

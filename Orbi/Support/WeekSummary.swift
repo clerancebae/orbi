@@ -36,10 +36,10 @@ struct WeekSummary: Codable, Equatable, Sendable {
     /// "This week: 9h 10m agents · 23 tasks · 6 read · 31 glasses", or nil when there's nothing yet.
     func text(showWater: Bool = true, showReading: Bool = true) -> String? {
         var parts: [String] = []
-        if agentSeconds >= 60 { parts.append("\(DurationText.minutes(DurationText.floorMinutes(agentSeconds))) agents") }
-        if tasksDone > 0 { parts.append(tasksDone == 1 ? "1 task" : "\(tasksDone) tasks") }
-        if showReading && read > 0 { parts.append("\(read) read") }
-        if showWater && water > 0 { parts.append(water == 1 ? "1 glass" : "\(water) glasses") }
-        return parts.isEmpty ? nil : "This week: " + parts.joined(separator: " · ")
+        if agentSeconds >= 60 { parts.append(String(localized: "\(DurationText.minutes(DurationText.floorMinutes(agentSeconds))) agents")) }
+        if tasksDone > 0 { parts.append(tasksDone == 1 ? String(localized: "1 task") : String(localized: "\(tasksDone) tasks")) }
+        if showReading && read > 0 { parts.append(String(localized: "\(read) read")) }
+        if showWater && water > 0 { parts.append(water == 1 ? String(localized: "1 glass") : String(localized: "\(water) glasses")) }
+        return parts.isEmpty ? nil : String(localized: "This week: ") + parts.joined(separator: " · ")
     }
 }

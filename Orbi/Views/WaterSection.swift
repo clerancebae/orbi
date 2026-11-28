@@ -65,13 +65,13 @@ struct WaterSection: View {
     }
 
     private var reminderText: String {
-        if reminders.isDue { return "Time for water — log a glass to reset the reminder." }
-        guard settings.remindersEnabled else { return "Reminders are off." }
-        guard let due = reminders.nextDue else { return "Check your working hours in Settings." }
+        if reminders.isDue { return String(localized: "Time for water — log a glass to reset the reminder.") }
+        guard settings.remindersEnabled else { return String(localized: "Reminders are off.") }
+        guard let due = reminders.nextDue else { return String(localized: "Check your working hours in Settings.") }
         let time = due.formatted(date: .omitted, time: .shortened)
-        if reminders.deferredForMeeting { return "In a meeting — reminder moved to \(time)." }
-        if Calendar.current.isDateInToday(due) { return "Next reminder at \(time)." }
-        if Calendar.current.isDateInTomorrow(due) { return "Next reminder tomorrow at \(time)." }
-        return "Next reminder \(due.formatted(.dateTime.weekday(.wide).hour().minute()))."
+        if reminders.deferredForMeeting { return String(localized: "In a meeting — reminder moved to \(time).") }
+        if Calendar.current.isDateInToday(due) { return String(localized: "Next reminder at \(time).") }
+        if Calendar.current.isDateInTomorrow(due) { return String(localized: "Next reminder tomorrow at \(time).") }
+        return String(localized: "Next reminder \(due.formatted(.dateTime.weekday(.wide).hour().minute())).")
     }
 }

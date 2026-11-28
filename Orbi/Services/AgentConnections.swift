@@ -319,7 +319,7 @@ final class AgentConnections {
 
     func connect(_ kind: AgentKind) {
         guard let script = hookScript else {
-            lastError = "The hook script is missing from Orbi.app."
+            lastError = String(localized: "The hook script is missing from Orbi.app.")
             return
         }
         switch kind {
@@ -383,7 +383,7 @@ final class AgentConnections {
             }
             lastError = nil
         } catch {
-            lastError = "Couldn't update \(url.lastPathComponent): \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't update \(url.lastPathComponent): \(error.localizedDescription)")
             log.error("Writing \(url.path, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
         }
         refresh()
@@ -416,7 +416,7 @@ final class AgentConnections {
             lastError = nil
             log.info("Updated \(url.path, privacy: .public)")
         } catch {
-            lastError = "Couldn't update \(kind.settingsPath): \(error.localizedDescription)"
+            lastError = String(localized: "Couldn't update \(kind.settingsPath): \(error.localizedDescription)")
             log.error("Updating \(url.path, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
         }
         refresh()

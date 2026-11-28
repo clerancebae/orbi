@@ -16,13 +16,14 @@ final class WhileAgentWorksBubble {
 
     func show(agent: RunningAgent, pick: WhileAgentWorks.Pick) {
         let tasks = self.tasks, agents = self.agents
-        let where_ = agent.project.map { " on \($0)" } ?? ""
+        let headline = agent.project.map { String(localized: "⏳ \(agent.agent) is working on \($0)") }
+            ?? String(localized: "⏳ \(agent.agent) is working")
         // Near the 5-hour limit, handing more work to Claude would only use it up.
         let canGive = AgentLogStore.canQueue(session: agent.session) && (agents.limits?.fiveHour ?? 0) < 90
         let find = { tasks.openTasks.first { $0.status == .todo && $0.title == pick.title } }
         presenter.show(key: Self.key, sound: nil) { close in
             VStack(alignment: .leading, spacing: 10) {
-                BubbleHeader(title: "⏳ \(agent.agent) is working\(where_)", app: agent.app, close: close)
+                BubbleHeader(title: headline, app: agent.app, close: close)
                 (Text("Meanwhile: ").foregroundStyle(.secondary) + Text(pick.title)
                     + Text(" · \(DurationText.minutes(pick.minutes))").foregroundStyle(.secondary))
                     .font(.callout)

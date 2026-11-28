@@ -42,6 +42,8 @@ final class AppEnvironment {
     init() {
         loginItems = LoginItemService()
         settings = AppSettings(defaults: SharedContainer.defaults)
+        AppLanguage.atLaunch = settings.appLanguage
+        settings.appLanguage.apply()
         notifications = NotificationService()
         calendar = CalendarService()
 
@@ -88,8 +90,7 @@ final class AppEnvironment {
         agentLog = AgentLogStore(fileURL: demoBubble ? nil : SharedContainer.agentLogURL,
                                  queueDirectory: demoBubble ? nil : SharedContainer.queueDirectory)
         askBubble = AskBubble(presenter: bubbles, log: agentLog, hotkeysEnabled: { settings.bubbleHotkeys },
-                              quickReplies: { settings.quickReplyList },
-                              replyLanguage: { settings.replyLanguage })
+                              quickReplies: { settings.quickReplyList })
         agentConnections = AgentConnections(replies: { settings.agentReplies })
         // Only the installed copy repairs hook paths, so a debug build never redirects them.
         if !demoBubble, Bundle.main.bundlePath.hasPrefix("/Applications/") {
@@ -170,8 +171,8 @@ final class AppEnvironment {
         notifications.onDrank = { [weak water] in water?.add() }
         notifications.onSnooze = { [weak reminders] in reminders?.snooze(minutes: 15) }
         notifications.waterSummary = { [weak water, weak settings] in
-            guard let water, let settings else { return "Time for a glass of water." }
-            return "\(water.todayCount) of \(settings.waterGoal) glasses today. Stand up and stretch for a minute."
+            guard let water, let settings else { return String(localized: "Time for a glass of water.") }
+            return String(localized: "\(water.todayCount) of \(settings.waterGoal) glasses today. Stand up and stretch for a minute.")
         }
 
         reminders.start()

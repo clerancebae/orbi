@@ -256,6 +256,13 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.run_hook("claude", "resume", S1)[2], ["orbi://notify/dismiss"])
         self.assertEqual(self.run_hook("claude", "resume", S1)[2], [])
 
+    def test_titles_follow_orbis_language(self):
+        status = os.path.join(self.tmp, "status.json")
+        with open(status, "w") as f:
+            json.dump({"language": "tr"}, f)
+        urls = self.run_hook("claude", "wait", dict(S1, notification_type="elicitation_dialog", message="x"))[2]
+        self.assertTrue(urls[0].startswith("orbi://notify?title=Claude%20seni%20bekliyor"), urls[0])
+
     def test_ignored_notifications_and_switch_off(self):
         self.assertEqual(self.run_hook("claude", "wait", dict(S1, notification_type="auth_success"))[2], [])
         self.assertEqual(self.run_hook("claude", "wait", dict(S1, notification_type="permission_prompt"),

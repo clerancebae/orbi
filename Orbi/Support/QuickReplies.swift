@@ -1,14 +1,10 @@
 import Foundation
 
-/// Language of the built-in quick replies (Yes / No and the default presets).
-enum ReplyLanguage: String, CaseIterable {
-    case auto, english, turkish
-}
-
 /// One-tap replies for the "finished" bubble, for when there's no time to type. The step the agent
 /// itself suggests first ("say “push it”" / "“Push et” dersen"), then answers to its closing
-/// question (Yes / No, or 1 / 2 / 3 when it lists numbered options), then your presets. In the
-/// language the agent wrote in, unless one is picked in Settings.
+/// question (Yes / No, or 1 / 2 / 3 when it lists numbered options), then your presets. Yes / No
+/// and the default presets are in Orbi's own language (Settings → Language), so the bubble never
+/// mixes two; the agent understands either.
 enum QuickReplies {
     static let maxCount = 5
 
@@ -16,14 +12,8 @@ enum QuickReplies {
     static let defaultsTurkish = ["Devam et.", "Commitle.", "Testleri çalıştır.", "Daha kısa anlat."]
 
     /// - Parameter presets: your own (Settings, one per line); empty = the defaults for the language.
-    static func suggest(lastMessage: String?, presets: [String], language: ReplyLanguage = .auto) -> [String] {
+    static func suggest(lastMessage: String?, presets: [String], turkish: Bool = AppLanguage.isTurkish) -> [String] {
         let text = lastMessage ?? ""
-        let turkish: Bool
-        switch language {
-        case .auto: turkish = isTurkish(text)
-        case .english: turkish = false
-        case .turkish: turkish = true
-        }
         var result = suggestedReplies(text)
 
         if let question = closingQuestion(text) {
@@ -92,11 +82,5 @@ enum QuickReplies {
     static func asksToChoose(_ question: String) -> Bool {
         let q = question.lowercased()
         return ["which", "hangi", "hangisi", "seçenek", "option", "pick", "choose"].contains { q.contains($0) }
-    }
-
-    static func isTurkish(_ text: String) -> Bool {
-        if text.unicodeScalars.contains(where: { "ğĞışŞİçÇöÖüÜ".unicodeScalars.contains($0) }) { return true }
-        let words = Set(text.lowercased().split { !$0.isLetter }.map(String.init))
-        return !words.isDisjoint(with: ["ve", "bir", "bu", "için", "mi", "mı", "değil", "şu", "ama"])
     }
 }

@@ -41,7 +41,7 @@ final class AppSettings {
         static let taskNudgeEnabled = "taskNudgeEnabled"
         static let suggestWhileAgentsWork = "suggestWhileAgentsWork"
         static let quickReplies = "quickReplies"
-        static let replyLanguage = "replyLanguage"
+        static let appLanguage = "appLanguage"
         static let taskNudgeHours = "taskNudgeHours"
         static let lastTaskNudge = "lastTaskNudge"
     }
@@ -89,8 +89,10 @@ final class AppSettings {
     /// Your one-tap replies for the "finished" bubble, one per line; empty = the defaults.
     var quickReplies: String { didSet { defaults.set(quickReplies, forKey: Key.quickReplies) } }
     var quickReplyList: [String] { quickReplies.split(whereSeparator: \.isNewline).map(String.init) }
-    /// Language of the built-in quick replies; auto = the language the agent wrote in.
-    var replyLanguage: ReplyLanguage { didSet { defaults.set(replyLanguage.rawValue, forKey: Key.replyLanguage) } }
+    /// Orbi's language; takes effect on the next launch (see `AppLanguage.apply`).
+    var appLanguage: AppLanguage {
+        didSet { defaults.set(appLanguage.rawValue, forKey: Key.appLanguage); appLanguage.apply() }
+    }
     /// A bubble when a Claude plan limit passes 80 % or 95 %.
     var limitWarnings: Bool { didSet { defaults.set(limitWarnings, forKey: Key.limitWarnings) } }
 
@@ -137,7 +139,7 @@ final class AppSettings {
             Key.taskNudgeEnabled: true,
             Key.suggestWhileAgentsWork: true,
             Key.quickReplies: "",
-            Key.replyLanguage: ReplyLanguage.auto.rawValue,
+            Key.appLanguage: AppLanguage.english.rawValue,
             Key.taskNudgeHours: 5,
         ])
         self.defaults = defaults
@@ -159,7 +161,7 @@ final class AppSettings {
         taskNudgeEnabled = defaults.bool(forKey: Key.taskNudgeEnabled)
         suggestWhileAgentsWork = defaults.bool(forKey: Key.suggestWhileAgentsWork)
         quickReplies = defaults.string(forKey: Key.quickReplies) ?? ""
-        replyLanguage = ReplyLanguage(rawValue: defaults.string(forKey: Key.replyLanguage) ?? "") ?? .auto
+        appLanguage = AppLanguage(rawValue: defaults.string(forKey: Key.appLanguage) ?? "") ?? .english
         taskNudgeHours = defaults.integer(forKey: Key.taskNudgeHours)
     }
 

@@ -181,9 +181,9 @@ enum RelativeDay {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case ..<1: return "today"
-        case 1: return "yesterday"
-        default: return "\(days) days ago"
+        case ..<1: return String(localized: "today")
+        case 1: return String(localized: "yesterday")
+        default: return String(localized: "\(days) days ago")
         }
     }
 
@@ -191,6 +191,6 @@ enum RelativeDay {
     static func short(for date: Date, now: Date, calendar: Calendar = .current) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
-        return days < 1 ? "today" : "\(days)d"
+        return days < 1 ? String(localized: "today") : String(localized: "\(days)d")
     }
 }

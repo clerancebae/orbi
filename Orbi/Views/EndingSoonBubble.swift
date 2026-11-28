@@ -71,9 +71,9 @@ private struct EndingSoonView: View {
     }
 
     private func headline(for task: TaskItem) -> String {
-        guard let remaining = store.remainingSeconds(task) else { return "⏳ Time check" }
-        if remaining <= 0 { return "⏰ Time's up" }
-        return "⏳ \(DurationText.minutes(DurationText.ceilMinutes(remaining))) left"
+        guard let remaining = store.remainingSeconds(task) else { return String(localized: "⏳ Time check") }
+        if remaining <= 0 { return String(localized: "⏰ Time's up") }
+        return String(localized: "⏳ \(DurationText.minutes(DurationText.ceilMinutes(remaining))) left")
     }
 
     private func extend(_ task: TaskItem, _ minutes: Int) {

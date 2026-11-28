@@ -52,6 +52,7 @@ extension AppEnvironment {
             workStart: workWindow(now: now)?.start,
             workEnd: workWindow(now: now)?.end,
             week: WeekSummary.make(tasks: taskStore, water: waterStore, reading: readingStore, agents: agentLog, now: now),
+            language: AppLanguage.current,
             updatedAt: now
         )
     }

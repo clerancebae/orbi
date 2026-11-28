@@ -38,7 +38,7 @@ private struct WaterReminderView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            BubbleHeader(title: "💧 Water break", close: close)
+            BubbleHeader(title: String(localized: "💧 Water break"), close: close)
 
             Text("\(water.todayCount) of \(settings.waterGoal) glasses today. Stand up and stretch for a minute.")
                 .font(.callout)

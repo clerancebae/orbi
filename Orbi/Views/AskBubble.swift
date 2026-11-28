@@ -13,7 +13,6 @@ final class AskBubble {
     private let agentLog: AgentLogStore
     private let hotkeysEnabled: () -> Bool
     private let quickReplies: () -> [String]
-    private let replyLanguage: () -> ReplyLanguage
     private let log = Logger(subsystem: "com.berke.Orbi", category: "AskBubble")
 
     /// Open questions, oldest first; the global shortcuts act on the newest of each kind.
@@ -26,9 +25,8 @@ final class AskBubble {
     private var open: [OpenAsk] = []
 
     init(presenter: BubblePresenter, log agentLog: AgentLogStore, hotkeysEnabled: @escaping () -> Bool = { true },
-         quickReplies: @escaping () -> [String] = { [] }, replyLanguage: @escaping () -> ReplyLanguage = { .auto }) {
+         quickReplies: @escaping () -> [String] = { [] }) {
         self.quickReplies = quickReplies
-        self.replyLanguage = replyLanguage
         self.presenter = presenter
         self.agentLog = agentLog
         self.hotkeysEnabled = hotkeysEnabled
@@ -64,8 +62,7 @@ final class AskBubble {
             self.forget(ask.id)
         }
         let shortcuts = hotkeysEnabled()
-        let replies = ask.kind == .reply ? QuickReplies.suggest(lastMessage: ask.detail, presets: quickReplies(),
-                                                                           language: replyLanguage()) : []
+        let replies = ask.kind == .reply ? QuickReplies.suggest(lastMessage: ask.detail, presets: quickReplies()) : []
         presenter.show(key: key, sound: sound, interactive: true) { _ in
             AskView(ask: ask, focus: focus, shortcuts: shortcuts, quickReplies: replies, answer: respond)
         }

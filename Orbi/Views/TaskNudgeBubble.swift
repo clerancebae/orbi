@@ -35,8 +35,9 @@ private struct TaskNudgeView: View {
         let todo = store.openTasks.filter { $0.status == .todo }
         let done = store.doneTasks.count
         VStack(alignment: .leading, spacing: 10) {
-            BubbleHeader(title: todo.isEmpty ? "🎯 All cleared"
-                                             : "🎯 \(todo.count) \(todo.count == 1 ? "task" : "tasks") waiting",
+            BubbleHeader(title: todo.isEmpty ? String(localized: "🎯 All cleared")
+                                             : todo.count == 1 ? String(localized: "🎯 1 task waiting")
+                                             : String(localized: "🎯 \(todo.count) tasks waiting"),
                          close: close)
             Text(done == 0 ? "Nothing done today yet." : "\(done) done today.")
                 .font(.callout)

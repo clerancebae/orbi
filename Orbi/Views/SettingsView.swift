@@ -38,26 +38,18 @@ struct SettingsView: View {
                               prompt: Text("One per line. Empty: Continue / Commit it / Run the tests / Shorter"),
                               axis: .vertical)
                         .lineLimit(2...6)
-                    Picker("Reply language", selection: $settings.replyLanguage) {
-                        Text("Auto (agent's language)").tag(ReplyLanguage.auto)
-                        Text("English").tag(ReplyLanguage.english)
-                        Text("Türkçe").tag(ReplyLanguage.turkish)
-                    }
-                    Text("One-tap buttons in the “finished” bubble. The step the agent suggests (say “push it”) comes first; Yes / No (or 1 / 2 / 3) are added when it ends with a question.")
+                    Text("One-tap buttons in the “finished” bubble. The step the agent suggests (say “push it”) comes first; Yes / No (or 1 / 2 / 3) are added when it ends with a question. In Orbi's language; the agent understands either.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Keyboard shortcuts for agent bubbles", isOn: $settings.bubbleHotkeys)
                     .help("Only while a bubble is open")
-                Text("From any app: ⌥⌘Y allows, ⌥⌘N denies, ⌥⌘R jumps into the reply field. "
-                     + "The keys are taken only while such a bubble is open.")
+                Text("From any app: ⌥⌘Y allows, ⌥⌘N denies, ⌥⌘R jumps into the reply field. The keys are taken only while such a bubble is open.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Warn when a Claude plan limit passes 80% and 95%", isOn: $settings.limitWarnings)
-                Text("Adds Orbi's hooks to the agent's settings.json (your own hooks stay; a backup is kept): "
-                     + "permission and reply bubbles, the orbit in the menu bar, the Agents list.")
+                Text("Adds Orbi's hooks to the agent's settings.json (your own hooks stay; a backup is kept): permission and reply bubbles, the orbit in the menu bar, the Agents list.")
                     .font(.caption).foregroundStyle(.secondary)
                 if agents.availableAgents.contains(.codex) || agents.availableAgents.contains(.opencode) {
-                    Text("Codex and OpenCode: running and finished turns only (no permission or reply bubbles). "
-                         + "Codex also gets `codex_hooks = true` in ~/.codex/config.toml; OpenCode gets a small plugin.")
+                    Text("Codex and OpenCode: running and finished turns only (no permission or reply bubbles). Codex also gets `codex_hooks = true` in ~/.codex/config.toml; OpenCode gets a small plugin.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if let error = agents.lastError {
@@ -144,6 +136,18 @@ struct SettingsView: View {
             }
 
             Section("General") {
+                Picker("Language", selection: $settings.appLanguage) {
+                    Text(verbatim: "English").tag(AppLanguage.english)
+                    Text(verbatim: "Türkçe").tag(AppLanguage.turkish)
+                    Text("Same as macOS").tag(AppLanguage.system)
+                }
+                if let launched = AppLanguage.atLaunch, settings.appLanguage != launched {
+                    HStack {
+                        Text("Takes effect after a restart.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Restart Orbi") { AppRelauncher.relaunch() }
+                    }
+                }
                 Toggle("Launch at login", isOn: Binding(
                     get: { loginItems.isEnabled },
                     set: { loginItems.setEnabled($0) }
@@ -182,9 +186,9 @@ struct SettingsView: View {
 
     private func statusText(_ kind: AgentKind) -> String {
         switch agents.status(kind) {
-        case .connected: "Connected ✓"
-        case .outdated: "Needs update"
-        case .notConnected: "Not connected"
+        case .connected: String(localized: "Connected ✓")
+        case .outdated: String(localized: "Needs update")
+        case .notConnected: String(localized: "Not connected")
         }
     }
 
@@ -196,17 +200,17 @@ struct SettingsView: View {
 
     private var calendarStatus: String {
         switch calendar.access {
-        case .granted: "Allowed"
-        case .denied: "Not allowed (System Settings → Privacy → Calendars)"
-        case .notDetermined: "Not asked yet"
+        case .granted: String(localized: "Allowed")
+        case .denied: String(localized: "Not allowed (System Settings → Privacy → Calendars)")
+        case .notDetermined: String(localized: "Not asked yet")
         }
     }
 
     private var notificationStatus: String {
         switch notifications.authorization {
-        case .allowed: "Allowed"
-        case .denied: "Off"
-        case .unknown: "Not asked yet"
+        case .allowed: String(localized: "Allowed")
+        case .denied: String(localized: "Off")
+        case .unknown: String(localized: "Not asked yet")
         }
     }
 }

@@ -16,7 +16,7 @@ final class ReadingNudgeBubble {
         let store = self.store
         presenter.show(key: Self.key, sound: "Tink") { close in
             VStack(alignment: .leading, spacing: 10) {
-                BubbleHeader(title: "📚 \(summary.count) \(summary.count == 1 ? "item" : "items") waiting", close: close)
+                BubbleHeader(title: summary.count == 1 ? String(localized: "📚 1 item waiting") : String(localized: "📚 \(summary.count) items waiting"), close: close)
                 Text("Oldest saved \(RelativeDay.text(for: summary.oldestSavedAt, now: .now)): \(summary.oldestTitle)")
                     .font(.callout)
                     .foregroundStyle(.secondary)

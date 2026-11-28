@@ -64,6 +64,26 @@ NAMES = {"claude": "Claude", "gemini": "Gemini", "codex": "Codex", "antigravity"
 # Notification types that don't mean "blocked on you right now".
 IGNORED_NOTIFICATIONS = {"idle_prompt", "auth_success"}
 POLL_SECONDS = 0.3
+STATUS_FILE = os.environ.get("ORBI_STATUS_FILE") or os.path.join(os.path.dirname(ANSWERS_DIR), "status.json")
+# Bubble titles in Orbi's own language (Settings → Language), which Orbi writes to status.json.
+TURKISH = {"%s needs you": "%s seni bekliyor", "%s wants to use %s": "%s şunu kullanmak istiyor: %s",
+           "%s finished ✓": "%s bitirdi ✓", "%d s": "%d sn", "%d min": "%d dk", "%d h %02d min": "%d sa %02d dk"}
+_LANGUAGE = []
+
+
+def orbi_language():
+    if not _LANGUAGE:
+        try:
+            with open(STATUS_FILE, encoding="utf-8") as f:
+                _LANGUAGE.append(str(json.load(f).get("language") or "en"))
+        except (OSError, ValueError, AttributeError):
+            _LANGUAGE.append("en")
+    return _LANGUAGE[0]
+
+
+def t(text):
+    """`text` in Orbi's language (English unless Orbi is set to Turkish)."""
+    return TURKISH.get(text, text) if orbi_language().startswith("tr") else text
 
 
 def safe(text, fallback):
@@ -72,11 +92,11 @@ def safe(text, fallback):
 
 def duration_text(seconds):
     if seconds < 60:
-        return "%d s" % max(1, int(seconds))
+        return t("%d s") % max(1, int(seconds))
     minutes = int(round(seconds / 60.0))
     if minutes < 60:
-        return "%d min" % max(1, minutes)
-    return "%d h %02d min" % (minutes // 60, minutes % 60)
+        return t("%d min") % max(1, minutes)
+    return t("%d h %02d min") % (minutes // 60, minutes % 60)
 
 
 def token_text(n):
@@ -341,7 +361,7 @@ def on_wait(s, data, flags):
         return 0, {}
     detail = str(data.get("message") or "Waiting for your answer").strip()
     s.add_pending("wait")
-    open_url(build_url("notify", title="%s needs you" % s.name,
+    open_url(build_url("notify", title=t("%s needs you") % s.name,
                        message="%s · %s" % (s.project, detail[:200]), sticky=1, app=s.app))
     return 0, {}
 
@@ -363,7 +383,7 @@ def on_permission(s, data, flags):
     detail = describe_tool(tool, data.get("tool_input"))
     suggestions = data.get("permission_suggestions")
     always = rule_label(suggestions)
-    answer = ask(s, "permission", "%s wants to use %s" % (s.name, tool), s.project, detail[:3000], ASK_TIMEOUT,
+    answer = ask(s, "permission", t("%s wants to use %s") % (s.name, tool), s.project, detail[:3000], ASK_TIMEOUT,
                  always=always)
     action = (answer or {}).get("action")
     if action == "always" and always:
@@ -389,7 +409,7 @@ def on_stop(s, data, flags):
     elapsed = time.time() - started if started is not None else None
     long_turn = elapsed is not None and elapsed >= MIN_SECONDS
     tokens = turn_tokens(data.get("transcript_path"), started)
-    title = "%s finished ✓" % s.name
+    title = t("%s finished ✓") % s.name
     message = s.project + (" · %s" % duration_text(elapsed) if elapsed is not None else "")
     if tokens:
         message += " · %s" % token_text(tokens)

@@ -21,9 +21,9 @@ enum DailyReport {
         var lines: [String] = [input.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))]
         let s = input.stats
         if s.turns > 0 {
-            var head = "Agents: "
+            var head = String(localized: "Agents: ")
             if s.seconds >= 60 { head += DurationText.minutes(DurationText.floorMinutes(s.seconds)) + " · " }
-            head += s.turns == 1 ? "1 turn" : "\(s.turns) turns"
+            head += s.turns == 1 ? String(localized: "1 turn") : String(localized: "\(s.turns) turns")
             lines.append(head)
             // Most agent time first; projects without timing keep their order at the end.
             let seconds = s.projectSeconds ?? [:]
@@ -39,9 +39,9 @@ enum DailyReport {
                 lines.append(line)
             }
         }
-        if !input.done.isEmpty { lines.append("Done: " + input.done.joined(separator: ", ")) }
-        if !input.next.isEmpty { lines.append("Next: " + input.next.joined(separator: ", ")) }
-        if lines.count == 1 { lines.append("Nothing logged yet.") }
+        if !input.done.isEmpty { lines.append(String(localized: "Done: ") + input.done.joined(separator: ", ")) }
+        if !input.next.isEmpty { lines.append(String(localized: "Next: ") + input.next.joined(separator: ", ")) }
+        if lines.count == 1 { lines.append(String(localized: "Nothing logged yet.")) }
         return lines.joined(separator: "\n")
     }
 

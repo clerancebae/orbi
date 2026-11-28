@@ -28,8 +28,8 @@ final class NotificationService: NSObject, WaterReminderPosting {
     /// Must run at launch so action taps that launch the app are delivered.
     func configure() {
         center.delegate = self
-        let drank = UNNotificationAction(identifier: Self.drankAction, title: "Drank ✓", options: [])
-        let snooze = UNNotificationAction(identifier: Self.snoozeAction, title: "Snooze 15m", options: [])
+        let drank = UNNotificationAction(identifier: Self.drankAction, title: String(localized: "Drank ✓"), options: [])
+        let snooze = UNNotificationAction(identifier: Self.snoozeAction, title: String(localized: "Snooze 15m"), options: [])
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.waterCategory, actions: [drank, snooze],
                                    intentIdentifiers: [], options: []),
@@ -56,8 +56,8 @@ final class NotificationService: NSObject, WaterReminderPosting {
 
     func postWaterReminder() {
         let content = UNMutableNotificationContent()
-        content.title = "Water + stretch break 💧"
-        content.body = waterSummary?() ?? "Time for a glass of water."
+        content.title = String(localized: "Water + stretch break 💧")
+        content.body = waterSummary?() ?? String(localized: "Time for a glass of water.")
         content.categoryIdentifier = Self.waterCategory
         content.sound = .default
         let request = UNNotificationRequest(identifier: Self.waterRequestID, content: content, trigger: nil)

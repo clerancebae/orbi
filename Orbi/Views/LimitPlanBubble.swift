@@ -28,7 +28,7 @@ final class LimitPlanBubble {
         presenter.show(key: Self.key, sound: "Glass") { close in
             VStack(alignment: .leading, spacing: 8) {
                 BubbleHeader(title: title, close: close)
-                let lead = resets.map { "Resets \($0)." } ?? ""
+                let lead = resets.map { String(localized: "Resets \($0).") } ?? ""
                 if busy || picks.isEmpty {
                     if !lead.isEmpty { Text(lead).font(.callout).foregroundStyle(.secondary) }
                 } else {

@@ -1,0 +1,2206 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    " Agent time today: %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Bugünkü ajan süresi: %@."
+          }
+        }
+      }
+    },
+    " · %@": {},
+    " · working %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · %@ çalışıyor"
+          }
+        }
+      }
+    },
+    "#%@": {},
+    "%.1fM tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1fM token"
+          }
+        }
+      }
+    },
+    "%@  %@": {},
+    "%@ / %@": {},
+    "%@ Meanwhile, work that doesn't need Claude:": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Bu arada Claude gerektirmeyen işler:"
+          }
+        }
+      }
+    },
+    "%@ agents": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ajan"
+          }
+        }
+      }
+    },
+    "%@ at %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@ limit: %lld%% used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ limiti: %%%lld kullanıldı"
+          }
+        }
+      }
+    },
+    "%lld": {},
+    "%lld days ago": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gün önce"
+          }
+        }
+      }
+    },
+    "%lld done today.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün %lld tamamlandı."
+          }
+        }
+      }
+    },
+    "%lld glasses": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bardak"
+          }
+        }
+      }
+    },
+    "%lld hours": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld saat"
+          }
+        }
+      }
+    },
+    "%lld minutes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dakika"
+          }
+        }
+      }
+    },
+    "%lld of %lld glasses today. Stand up and stretch for a minute.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün %lld/%lld bardak. Kalk ve bir dakika esne."
+          }
+        }
+      }
+    },
+    "%lld read": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld okundu"
+          }
+        }
+      }
+    },
+    "%lld tasks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld görev"
+          }
+        }
+      }
+    },
+    "%lld tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld token"
+          }
+        }
+      }
+    },
+    "%lld turns": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tur"
+          }
+        }
+      }
+    },
+    "%lld%%": {},
+    "%lld/%lld": {},
+    "%lld/%lld done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld bitti"
+          }
+        }
+      }
+    },
+    "%lldd": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldg"
+          }
+        }
+      }
+    },
+    "%lldk tokens": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldk token"
+          }
+        }
+      }
+    },
+    "+%lld more": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld tane daha"
+          }
+        }
+      }
+    },
+    "+1": {},
+    "+15m": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+15dk"
+          }
+        }
+      }
+    },
+    "+5m": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+5dk"
+          }
+        }
+      }
+    },
+    ", resets %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", sıfırlanma %@"
+          }
+        }
+      }
+    },
+    "1 glass": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 bardak"
+          }
+        }
+      }
+    },
+    "1 task": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 görev"
+          }
+        }
+      }
+    },
+    "1 turn": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 tur"
+          }
+        }
+      }
+    },
+    "AI agents": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapay zekâ ajanları"
+          }
+        }
+      }
+    },
+    "Add task — e.g. “Write docs 25m”": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev ekle — ör. “Doküman yaz 25m”"
+          }
+        }
+      }
+    },
+    "Adds Orbi's hooks to the agent's settings.json (your own hooks stay; a backup is kept): permission and reply bubbles, the orbit in the menu bar, the Agents list.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbi'nin hook'larını ajanın settings.json dosyasına ekler (kendi hook'ların kalır, yedek alınır): izin ve cevap baloncukları, menü çubuğundaki yörünge, Ajanlar listesi."
+          }
+        }
+      }
+    },
+    "After 2 minutes of an agent turn, if no task is running. Start it, or give it to Claude (a subagent does it when the turn ends). At most every 30 minutes.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajan 2 dakikadır çalışıyorsa ve hiçbir görev çalışmıyorsa. Başlat ya da Claude'a ver (tur bitince bir alt ajan yapar). En fazla 30 dakikada bir."
+          }
+        }
+      }
+    },
+    "Agents": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajanlar"
+          }
+        }
+      }
+    },
+    "Agents: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajanlar: "
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver"
+          }
+        }
+      }
+    },
+    "Allow (%@ from any app)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver (her uygulamadan %@)"
+          }
+        }
+      }
+    },
+    "Allow / Deny from any app": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her uygulamadan izin ver / reddet"
+          }
+        }
+      }
+    },
+    "Allow, and don't ask again for %@ in this project": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin ver, bu projede %@ için bir daha sorma"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin verildi"
+          }
+        }
+      }
+    },
+    "Also on weekends": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta sonları da"
+          }
+        }
+      }
+    },
+    "Always": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her zaman"
+          }
+        }
+      }
+    },
+    "Answer in the terminal instead": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun yerine terminalde cevapla"
+          }
+        }
+      }
+    },
+    "Approve login item in System Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistem Ayarları'nda giriş öğesini onayla…"
+          }
+        }
+      }
+    },
+    "At": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat"
+          }
+        }
+      }
+    },
+    "At most once a day, only if something is waiting.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günde en fazla bir kez, sadece bekleyen bir şey varsa."
+          }
+        }
+      }
+    },
+    "Calendar": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takvim"
+          }
+        }
+      }
+    },
+    "Check your working hours in Settings.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar'da çalışma saatlerini kontrol et."
+          }
+        }
+      }
+    },
+    "Claude %@: %lld%% used": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude %@: %%%lld kullanıldı"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temizle"
+          }
+        }
+      }
+    },
+    "Clear all": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsini temizle"
+          }
+        }
+      }
+    },
+    "Codex and OpenCode: running and finished turns only (no permission or reply bubbles). Codex also gets `codex_hooks = true` in ~/.codex/config.toml; OpenCode gets a small plugin.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ve OpenCode: sadece çalışan ve biten turlar (izin veya cevap baloncuğu yok). Codex'e ayrıca ~/.codex/config.toml içinde `codex_hooks = true` eklenir; OpenCode'a küçük bir eklenti kurulur."
+          }
+        }
+      }
+    },
+    "Complete": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamamla"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağla"
+          }
+        }
+      }
+    },
+    "Connect Claude Code": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code'u bağla"
+          }
+        }
+      }
+    },
+    "Connected ✓": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı ✓"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalandı"
+          }
+        }
+      }
+    },
+    "Copied ✓": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalandı ✓"
+          }
+        }
+      }
+    },
+    "Copy Claude Code command": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code komutunu kopyala"
+          }
+        }
+      }
+    },
+    "Copy JSON": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON'u kopyala"
+          }
+        }
+      }
+    },
+    "Copy link": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı kopyala"
+          }
+        }
+      }
+    },
+    "Copy today as a standup note: agent work per project, tasks done, what's next": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünü standup notu olarak kopyala: projeye göre ajan işleri, biten görevler, sıradakiler"
+          }
+        }
+      }
+    },
+    "Couldn't update %@: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ güncellenemedi: %@"
+          }
+        }
+      }
+    },
+    "Daily goal: %lld glasses": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük hedef: %lld bardak"
+          }
+        }
+      }
+    },
+    "Daily reminder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük hatırlatma"
+          }
+        }
+      }
+    },
+    "Data not saved: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veri kaydedilmedi: %@"
+          }
+        }
+      }
+    },
+    "Debug": {},
+    "Delete": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sil"
+          }
+        }
+      }
+    },
+    "Denied": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedildi"
+          }
+        }
+      }
+    },
+    "Deny": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddet"
+          }
+        }
+      }
+    },
+    "Deny (%@ from any app)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddet (her uygulamadan %@)"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı kes"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
+          }
+        }
+      }
+    },
+    "Don't send": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderme"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        }
+      }
+    },
+    "Done: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biten: "
+          }
+        }
+      }
+    },
+    "Drank ✓": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçtim ✓"
+          }
+        }
+      }
+    },
+    "Earlier read (%lld)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceden okunanlar (%lld)"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenle"
+          }
+        }
+      }
+    },
+    "Estimate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahmini süre"
+          }
+        }
+      }
+    },
+    "Every": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her"
+          }
+        }
+      }
+    },
+    "Finish": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitir"
+          }
+        }
+      }
+    },
+    "Finish, or need more time? Then take a water + 2 min break.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitirecek misin, yoksa daha zaman mı lazım? Sonra su iç + 2 dk mola ver."
+          }
+        }
+      }
+    },
+    "Fit to today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugüne sığdır"
+          }
+        }
+      }
+    },
+    "Focus": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odak"
+          }
+        }
+      }
+    },
+    "Focus: water and read-later reminders wait until this task is paused or done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odak: su ve okuma hatırlatmaları bu görev duraklatılana ya da bitene kadar bekler"
+          }
+        }
+      }
+    },
+    "For Claude Desktop, Cursor and other MCP clients": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Desktop, Cursor ve diğer MCP istemcileri için"
+          }
+        }
+      }
+    },
+    "From any app: ⌥⌘Y allows, ⌥⌘N denies, ⌥⌘R jumps into the reply field. The keys are taken only while such a bubble is open.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her uygulamadan: ⌥⌘Y izin verir, ⌥⌘N reddeder, ⌥⌘R cevap alanına geçer. Kısayollar sadece böyle bir baloncuk açıkken alınır."
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genel"
+          }
+        }
+      }
+    },
+    "Give to %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ yapsın"
+          }
+        }
+      }
+    },
+    "Give to Claude": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude yapsın"
+          }
+        }
+      }
+    },
+    "Glass size: %lld ml": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bardak boyu: %lld ml"
+          }
+        }
+      }
+    },
+    "Go to %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ uygulamasına git"
+          }
+        }
+      }
+    },
+    "If a calendar event is happening now, this defers instead — same as the real reminder.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu an bir takvim etkinliği varsa bunun yerine erteler — gerçek hatırlatmayla aynı."
+          }
+        }
+      }
+    },
+    "In a meeting — reminder moved to %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplantıdasın — hatırlatma %@ saatine kaydı."
+          }
+        }
+      }
+    },
+    "Keep tasks in list order while they fit; move the rest to tomorrow. You can undo it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevleri sığdıkları sürece liste sırasıyla tut, gerisini yarına taşı. Geri alabilirsin."
+          }
+        }
+      }
+    },
+    "Keyboard shortcuts for agent bubbles": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajan baloncukları için klavye kısayolları"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dil"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra"
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girişte başlat"
+          }
+        }
+      }
+    },
+    "Let Claude see your day (MCP)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude gününü görsün (MCP)"
+          }
+        }
+      }
+    },
+    "Log a glass (%lld ml)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir bardak kaydet (%lld ml)"
+          }
+        }
+      }
+    },
+    "Mark as not read": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okunmadı olarak işaretle"
+          }
+        }
+      }
+    },
+    "Meanwhile, work that doesn't need Claude:": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu arada Claude gerektirmeyen işler:"
+          }
+        }
+      }
+    },
+    "Meanwhile: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu arada: "
+          }
+        }
+      }
+    },
+    "Move some tasks to tomorrow (right-click → Move to Tomorrow) or delete them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bazı görevleri yarına taşı (sağ tık → Yarına taşı) ya da sil."
+          }
+        }
+      }
+    },
+    "Move to Tomorrow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarına taşı"
+          }
+        }
+      }
+    },
+    "Move to tomorrow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarına taşı"
+          }
+        }
+      }
+    },
+    "Moved %lld to tomorrow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld görev yarına taşındı"
+          }
+        }
+      }
+    },
+    "Need more time?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha zaman lazım mı?"
+          }
+        }
+      }
+    },
+    "Needs update": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncelleme gerekli"
+          }
+        }
+      }
+    },
+    "Next message, sent when %@ finishes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki mesaj, %@ bitince gönderilir"
+          }
+        }
+      }
+    },
+    "Next reminder %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki hatırlatma %@."
+          }
+        }
+      }
+    },
+    "Next reminder at %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki hatırlatma %@."
+          }
+        }
+      }
+    },
+    "Next reminder tomorrow at %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki hatırlatma yarın %@."
+          }
+        }
+      }
+    },
+    "Next: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradaki: "
+          }
+        }
+      }
+    },
+    "No estimate": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süre yok"
+          }
+        }
+      }
+    },
+    "No project": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proje yok"
+          }
+        }
+      }
+    },
+    "Not allowed (System Settings → Privacy → Calendars)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzin yok (Sistem Ayarları → Gizlilik → Takvimler)"
+          }
+        }
+      }
+    },
+    "Not asked yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz sorulmadı"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı değil"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi değil"
+          }
+        }
+      }
+    },
+    "Not opened yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz açılmadı"
+          }
+        }
+      }
+    },
+    "Nothing done today yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün henüz bir şey bitmedi."
+          }
+        }
+      }
+    },
+    "Nothing logged yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kayıt yok."
+          }
+        }
+      }
+    },
+    "Nothing planned yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz plan yok."
+          }
+        }
+      }
+    },
+    "Nothing saved.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlı bir şey yok."
+          }
+        }
+      }
+    },
+    "Nothing yet. Running agents, permission requests and finished turns show up here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz bir şey yok. Çalışan ajanlar, izin istekleri ve biten turlar burada görünür."
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler"
+          }
+        }
+      }
+    },
+    "Notifications are off — turn them on in System Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimler kapalı — Sistem Ayarları'ndan aç"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "Off: a plain “finished” bubble instead of one with a reply field": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı: cevap alanı olmayan sade bir “bitti” baloncuğu"
+          }
+        }
+      }
+    },
+    "Oldest saved %@: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En eskisi %@ kaydedildi: %@"
+          }
+        }
+      }
+    },
+    "One per line. Empty: Continue / Commit it / Run the tests / Shorter": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her satıra bir tane. Boş: Devam et / Commitle / Testleri çalıştır / Daha kısa"
+          }
+        }
+      }
+    },
+    "One-tap buttons in the “finished” bubble. The step the agent suggests (say “push it”) comes first; Yes / No (or 1 / 2 / 3) are added when it ends with a question. In Orbi's language; the agent understands either.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Bitti” baloncuğundaki tek dokunuşluk butonlar. Ajanın önerdiği adım (ör. “Push et” dersen) önce gelir; ajan soruyla bitirirse Evet / Hayır (ya da 1 / 2 / 3) eklenir. Orbi'nin dilindedir; ajan iki dili de anlar."
+          }
+        }
+      }
+    },
+    "Only while a bubble is open": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sadece bir baloncuk açıkken"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aç"
+          }
+        }
+      }
+    },
+    "Open Notification Settings…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirim Ayarlarını Aç…"
+          }
+        }
+      }
+    },
+    "Open again": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar aç"
+          }
+        }
+      }
+    },
+    "Open next": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıradakini aç"
+          }
+        }
+      }
+    },
+    "Opened, not finished": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açıldı, bitmedi"
+          }
+        }
+      }
+    },
+    "Orbi": {},
+    "Panel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel"
+          }
+        }
+      }
+    },
+    "Paste a link to save…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydetmek için bağlantı yapıştır…"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklat"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İzinler"
+          }
+        }
+      }
+    },
+    "Planned %@, only %@ left today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planlanan %@, bugün sadece %@ kaldı"
+          }
+        }
+      }
+    },
+    "Project": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proje"
+          }
+        }
+      }
+    },
+    "Queue the next message: sent as soon as %@ finishes": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonraki mesajı sıraya al: %@ biter bitmez gönderilir"
+          }
+        }
+      }
+    },
+    "Queued: when that turn ends, Claude hands this task to a subagent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırada: o tur bitince Claude bu görevi bir alt ajana verir"
+          }
+        }
+      }
+    },
+    "Queued: when this turn ends, %@ hands it to a subagent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırada: bu tur bitince %@ bunu bir alt ajana verir"
+          }
+        }
+      }
+    },
+    "Quick replies": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı cevaplar"
+          }
+        }
+      }
+    },
+    "Quiet while a task runs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev çalışırken sessiz"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çık"
+          }
+        }
+      }
+    },
+    "Read later": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra oku"
+          }
+        }
+      }
+    },
+    "Read later (panel and daily reminder)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonra oku (panel ve günlük hatırlatma)"
+          }
+        }
+      }
+    },
+    "Remind me": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatırlat"
+          }
+        }
+      }
+    },
+    "Remind me about tasks I haven't started": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlamadığım görevleri hatırlat"
+          }
+        }
+      }
+    },
+    "Reminders are off.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatırlatmalar kapalı."
+          }
+        }
+      }
+    },
+    "Reminders only come during working hours and wait until a calendar event is over.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatırlatmalar sadece çalışma saatlerinde gelir ve takvim etkinliği bitene kadar bekler."
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden adlandır"
+          }
+        }
+      }
+    },
+    "Reopen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden aç"
+          }
+        }
+      }
+    },
+    "Replied": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cevaplandı"
+          }
+        }
+      }
+    },
+    "Reply from the “finished” bubble": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Bitti” baloncuğundan cevap ver"
+          }
+        }
+      }
+    },
+    "Reply…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cevap…"
+          }
+        }
+      }
+    },
+    "Reply… (%@)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cevap… (%@)"
+          }
+        }
+      }
+    },
+    "Report": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapor"
+          }
+        }
+      }
+    },
+    "Resets %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sıfırlanıyor."
+          }
+        }
+      }
+    },
+    "Restart Orbi": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbi'yi yeniden başlat"
+          }
+        }
+      }
+    },
+    "Same as macOS": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ile aynı"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönder"
+          }
+        }
+      }
+    },
+    "Send test reminder now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi test hatırlatması gönder"
+          }
+        }
+      }
+    },
+    "Send “%@”": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” gönder"
+          }
+        }
+      }
+    },
+    "Sent as soon as %@ finishes this turn": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bu turu bitirir bitirmez gönderilir"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar"
+          }
+        }
+      }
+    },
+    "Show all %lld": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tanesini göster"
+          }
+        }
+      }
+    },
+    "Show less": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha az göster"
+          }
+        }
+      }
+    },
+    "Snooze 15m": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 dk ertele"
+          }
+        }
+      }
+    },
+    "Snooze for a week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir hafta ertele"
+          }
+        }
+      }
+    },
+    "Snooze until tomorrow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarına ertele"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlat"
+          }
+        }
+      }
+    },
+    "Start first": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlkini başlat"
+          }
+        }
+      }
+    },
+    "Start this task": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görevi başlat"
+          }
+        }
+      }
+    },
+    "Suggest a short task while an agent works": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajan çalışırken kısa bir görev öner"
+          }
+        }
+      }
+    },
+    "Takes effect after a restart.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden başlatınca geçerli olur."
+          }
+        }
+      }
+    },
+    "Tasks": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görevler"
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
+          }
+        }
+      }
+    },
+    "The hook script is missing from Orbi.app.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hook script'i Orbi.app içinde yok."
+          }
+        }
+      }
+    },
+    "The workday must end after it starts.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İş günü başladıktan sonra bitmeli."
+          }
+        }
+      }
+    },
+    "This week: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta: "
+          }
+        }
+      }
+    },
+    "Time for a glass of water.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir bardak su zamanı."
+          }
+        }
+      }
+    },
+    "Time for water — log a glass to reset the reminder.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su zamanı — hatırlatmayı sıfırlamak için bir bardak kaydet."
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün"
+          }
+        }
+      }
+    },
+    "Today: ": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün: "
+          }
+        }
+      }
+    },
+    "Turn these off if you only want Orbi for your AI agents.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orbi'yi sadece yapay zekâ ajanların için istiyorsan bunları kapat."
+          }
+        }
+      }
+    },
+    "Type #project when adding a task": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev eklerken #proje yaz"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri al"
+          }
+        }
+      }
+    },
+    "Undo last glass": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son bardağı geri al"
+          }
+        }
+      }
+    },
+    "Update": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncelle"
+          }
+        }
+      }
+    },
+    "Warn when a Claude plan limit passes 80% and 95%": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude plan limiti %80 ve %95'i geçince uyar"
+          }
+        }
+      }
+    },
+    "Water": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su"
+          }
+        }
+      }
+    },
+    "Water & break reminders": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su ve mola hatırlatmaları"
+          }
+        }
+      }
+    },
+    "Water (panel, menu bar and reminders)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su (panel, menü çubuğu ve hatırlatmalar)"
+          }
+        }
+      }
+    },
+    "Water + stretch break 💧": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su + esneme molası 💧"
+          }
+        }
+      }
+    },
+    "Water and read-later reminders wait until the task is paused or done. Agent bubbles still show.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su ve okuma hatırlatmaları görev duraklatılana ya da bitene kadar bekler. Ajan baloncukları yine görünür."
+          }
+        }
+      }
+    },
+    "When an agent starts working in %@ and nothing is running, this task starts.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir ajan %@ projesinde çalışmaya başlayınca ve hiçbir şey çalışmıyorsa bu görev başlar."
+          }
+        }
+      }
+    },
+    "When you open your Mac and every few hours during working hours, only if no task is running.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'ini açtığında ve çalışma saatlerinde birkaç saatte bir, sadece hiçbir görev çalışmıyorsa."
+          }
+        }
+      }
+    },
+    "Workday ends": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İş günü bitişi"
+          }
+        }
+      }
+    },
+    "Workday starts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İş günü başlangıcı"
+          }
+        }
+      }
+    },
+    "today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bugün"
+          }
+        }
+      }
+    },
+    "yesterday": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dün"
+          }
+        }
+      }
+    },
+    "⏰ Time's up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏰ Süre doldu"
+          }
+        }
+      }
+    },
+    "⏳ %@ is working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏳ %@ çalışıyor"
+          }
+        }
+      }
+    },
+    "⏳ %@ is working on %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏳ %1$@, %2$@ üzerinde çalışıyor"
+          }
+        }
+      }
+    },
+    "⏳ %@ left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏳ %@ kaldı"
+          }
+        }
+      }
+    },
+    "⏳ Time check": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⏳ Süre kontrolü"
+          }
+        }
+      }
+    },
+    "🎯 %lld tasks waiting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🎯 %lld görev bekliyor"
+          }
+        }
+      }
+    },
+    "🎯 1 task waiting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🎯 1 görev bekliyor"
+          }
+        }
+      }
+    },
+    "🎯 All cleared": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🎯 Hepsi bitti"
+          }
+        }
+      }
+    },
+    "💧 Water break": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "💧 Su molası"
+          }
+        }
+      }
+    },
+    "📚 %lld items waiting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "📚 %lld öğe bekliyor"
+          }
+        }
+      }
+    },
+    "📚 1 item waiting": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "📚 1 öğe bekliyor"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
