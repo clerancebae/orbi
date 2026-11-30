@@ -11,6 +11,7 @@ Claude starts it on demand over stdio; it uses nothing while idle.
 | `add_tasks` | Add 1–30 tasks (title, optional `minutes`, optional `date`: today / tomorrow / YYYY-MM-DD) | `orbi://task/add` |
 | `start_next_task`, `complete_active_task` | Task timer control | `orbi://task/start-next`, `task/complete` |
 | `move_tasks_to_tomorrow` | Move today's not-started tasks to tomorrow by exact title (for "plan my day"; `get_status` has a Workday line: time left vs. open estimates) | `orbi://task/tomorrow?title=` |
+| `split_task` | Replace one of today's not-started tasks by 2–12 steps, in its place, same project (Orbi's **Split with Claude** asks for this) | `orbi://task/split?title=&steps=` (one step per line, `Title\|25`) |
 | `fit_today` | Keep tasks in order while they fit in the rest of the workday, move the rest to tomorrow | `orbi://task/fit` |
 | `log_water`, `undo_water` | Water | `orbi://water/add`, `water/undo` |
 | `save_for_later`, `open_next_reading` | Read later | `orbi://reading/save`, `reading/open-next` |

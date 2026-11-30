@@ -90,7 +90,8 @@ final class AppEnvironment {
         agentLog = AgentLogStore(fileURL: demoBubble ? nil : SharedContainer.agentLogURL,
                                  queueDirectory: demoBubble ? nil : SharedContainer.queueDirectory)
         askBubble = AskBubble(presenter: bubbles, log: agentLog, hotkeysEnabled: { settings.bubbleHotkeys },
-                              quickReplies: { settings.quickReplyList })
+                              quickReplies: { settings.quickReplyList },
+                              holdMinutes: { settings.holdAgentReplies && tasks.activeTask != nil ? settings.holdMinutes : nil })
         agentConnections = AgentConnections(replies: { settings.agentReplies })
         // Only the installed copy repairs hook paths, so a debug build never redirects them.
         if !demoBubble, Bundle.main.bundlePath.hasPrefix("/Applications/") {
@@ -185,7 +186,15 @@ final class AppEnvironment {
             reminders?.quietEnded()
             readingNudge?.quietEnded()
         }
-        taskStore.onActiveChange = { active in if !active { quietEnded() } }
+        // Held agent replies show as soon as nothing runs, or holding is turned off.
+        let askBubble = self.askBubble
+        agentLog.showHeld = { [weak askBubble] in askBubble?.showHeld() }
+        taskStore.onActiveChange = { [weak askBubble] active in
+            if !active { quietEnded(); askBubble?.showHeld() }
+        }
+        settings.onHoldChange = { [weak settings, weak askBubble] in
+            if settings?.holdAgentReplies == false { askBubble?.showHeld() }
+        }
         settings.onFocusModeChange = { [weak settings] in if settings?.focusMode == false { quietEnded() } }
         readingNudge.rearm()
         // Not in demo / screenshot runs (no status exporter there): their throwaway tasks shouldn't trigger it.

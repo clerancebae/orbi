@@ -232,6 +232,8 @@ def summarize(s):
                 parts.append("%d approved, %d denied from Orbi" % (today.get("allowed", 0), today.get("denied", 0)))
             if today.get("replies"):
                 parts.append("%d replies from Orbi" % today["replies"])
+            if (today.get("waitSeconds") or 0) >= 60:
+                parts.append("waited %s for the user" % minutes_text(today["waitSeconds"] // 60))
             lines.append("Agents today: " + " · ".join(parts))
 
     week = s.get("week")
@@ -344,6 +346,30 @@ def tool_move_to_tomorrow(args):
     return "%s\n\n%s" % (text, summarize(status) if status else "")
 
 
+def tool_split_task(args):
+    title = str(args.get("title") or "").strip()
+    if not title:
+        raise ToolError("Provide the exact title of the task to split.")
+    steps = args.get("steps")
+    if not isinstance(steps, list) or not 2 <= len(steps) <= 12:
+        raise ToolError("Provide 2 to 12 steps.")
+    lines = []
+    for step in steps:
+        name, minutes, _, _ = validate_task(step if isinstance(step, dict) else {})
+        name = " ".join(name.replace("|", "/").split())  # one line each, "|" separates the minutes
+        lines.append("%s|%s" % (name, minutes) if minutes else name)
+    before = read_status()
+    todo = [t.get("title", "") for t in (before.get("tasks") or []) if t.get("status") == "todo"]
+    if title.lower() not in {t.strip().lower() for t in todo}:
+        raise ToolError("No not-started task of today is titled %r. Today's not-started tasks: %s"
+                        % (title, ", ".join(todo) or "none"))
+    url = orbi_url("task/split", title=title, steps="\n".join(lines))
+    status = open_url(url)
+    if DRY_RUN:
+        return "Dry run, would open: " + url
+    return "Split %r into %d steps.\n\n%s" % (title, len(lines), summarize(status) if status else "")
+
+
 def tool_save_for_later(args):
     url = (args.get("url") or "").strip()
     if not (url.startswith("http://") or url.startswith("https://")):
@@ -436,6 +462,27 @@ TOOLS = [
         },
         "annotations": {"title": "Move tasks to tomorrow", "destructiveHint": False},
         "handler": tool_move_to_tomorrow,
+    },
+    {
+        "name": "split_task",
+        "description": "Replace one of today's not-started tasks with smaller steps, in the same place in the list "
+                       "and with the same project. Use when the user asks to split or break down a task (Orbi's "
+                       "'Split with Claude' sends that request): 3 to 8 concrete steps of about 25 minutes, in order.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "Exact title of the task to split (see get_status)."},
+                "steps": {"type": "array", "minItems": 2, "maxItems": 12, "items": {
+                    "type": "object",
+                    "properties": {"title": {"type": "string", "description": "Step title, short."},
+                                   "minutes": {"type": "integer", "minimum": 1, "maximum": 1440}},
+                    "required": ["title"], "additionalProperties": False}},
+            },
+            "required": ["title", "steps"],
+            "additionalProperties": False,
+        },
+        "annotations": {"title": "Split a task", "destructiveHint": False},
+        "handler": tool_split_task,
     },
     {
         "name": "fit_today",

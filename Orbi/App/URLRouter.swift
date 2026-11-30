@@ -20,6 +20,12 @@ enum PlannedDay: Equatable, Sendable {
     }
 }
 
+/// One part of a split task.
+struct TaskStep: Equatable, Sendable {
+    var title: String
+    var minutes: Int?
+}
+
 enum OrbiAction: Equatable, Sendable {
     case waterAdd
     case waterUndo
@@ -29,6 +35,8 @@ enum OrbiAction: Equatable, Sendable {
     case taskTomorrow(title: String)
     /// Moves what doesn't fit in the rest of the workday to tomorrow.
     case taskFit
+    /// Replaces today's not-started task with this title by these steps, in its place.
+    case taskSplit(title: String, steps: [TaskStep])
     /// `project`: the agent project (folder name) the task belongs to; an agent starting there starts it.
     case taskAdd(title: String, minutes: Int?, day: PlannedDay, project: String? = nil)
     case readingSave(url: URL, title: String?)
@@ -131,6 +139,7 @@ enum URLRouter {
         case "reading/open-next": return .success(.readingOpenNext)
         case "capture": return .success(.capture)
         case "task/add": return parseTaskAdd(query)
+        case "task/split": return parseTaskSplit(query)
         case "reading/save": return parseReadingSave(query)
         case "notify": return parseNotify(query)
         case "notify/dismiss": return .success(.notifyDismiss)
@@ -190,6 +199,29 @@ enum URLRouter {
             day = parsed
         }
         return .success(.taskAdd(title: title, minutes: minutes, day: day, project: project))
+    }
+
+    static let maxSplitSteps = 12
+
+    /// `title=<task>&steps=<one per line: "Step title|25" or "Step title">`, 2 to 12 steps.
+    private static func parseTaskSplit(_ query: [String: String]) -> Result<OrbiAction, RouteError> {
+        guard let title = query["title"]?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty else {
+            return .failure(.missingParameter("title"))
+        }
+        guard let raw = query["steps"] else { return .failure(.missingParameter("steps")) }
+        var steps: [TaskStep] = []
+        for line in raw.split(whereSeparator: \.isNewline) {
+            let parts = line.split(separator: "|", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let name = parts.first?.nilIfEmpty else { continue }
+            var minutes: Int?
+            if parts.count == 2, !parts[1].isEmpty {
+                guard let m = Int(parts[1]), (1...1440).contains(m) else { return .failure(.invalidParameter("steps")) }
+                minutes = m
+            }
+            steps.append(TaskStep(title: String(name.prefix(maxTitleLength)), minutes: minutes))
+        }
+        guard (2...maxSplitSteps).contains(steps.count) else { return .failure(.invalidParameter("steps")) }
+        return .success(.taskSplit(title: String(title.prefix(maxTitleLength)), steps: steps))
     }
 
     private static func parseReadingSave(_ query: [String: String]) -> Result<OrbiAction, RouteError> {

@@ -12,6 +12,16 @@
       }
     },
     " · %@": {},
+    " · waiting for you %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · seni bekliyor %@"
+          }
+        }
+      }
+    },
     " · working %@": {
       "localizations": {
         "tr": {
@@ -61,6 +71,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%@ finished its turn and is waiting for your next message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ işini bitirdi, bir sonraki mesajını bekliyor"
           }
         }
       }
@@ -146,6 +166,16 @@
         }
       }
     },
+    "%lld min": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld dk"
+          }
+        }
+      }
+    },
     "%lld minutes": {
       "localizations": {
         "tr": {
@@ -172,6 +202,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld okundu"
+          }
+        }
+      }
+    },
+    "%lld replies held": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cevap birikti"
+          }
+        }
+      }
+    },
+    "%lld replies held until %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cevap birikti · %@"
           }
         }
       }
@@ -289,6 +339,26 @@
         }
       }
     },
+    "1 reply held": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 cevap birikti"
+          }
+        }
+      }
+    },
+    "1 reply held until %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 cevap birikti · %@"
+          }
+        }
+      }
+    },
     "1 task": {
       "localizations": {
         "tr": {
@@ -355,6 +425,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajanlar"
+          }
+        }
+      }
+    },
+    "Agents' “finished” bubbles wait while a task runs (Settings → Focus)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir görev çalışırken ajanların “bitti” baloncukları bekletilir (Ayarlar → Odak)"
           }
         }
       }
@@ -439,6 +519,16 @@
         }
       }
     },
+    "An agent's “finished” bubble waits and shows together with the others, or as soon as the task is paused or done. The menu bar icon still turns blue. Permission requests always show at once.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajanın “bitti” baloncuğu bekler ve diğerleriyle birlikte gelir, ya da görev durunca veya bitince hemen gelir. Menü çubuğundaki simge yine maviye döner. İzin istekleri her zaman hemen gelir."
+          }
+        }
+      }
+    },
     "Answer in the terminal instead": {
       "localizations": {
         "tr": {
@@ -475,6 +565,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günde en fazla bir kez, sadece bekleyen bir şey varsa."
+          }
+        }
+      }
+    },
+    "Batch agent replies while a task runs": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev çalışırken ajan cevaplarını biriktir"
           }
         }
       }
@@ -599,6 +699,26 @@
         }
       }
     },
+    "Copies the request and opens the terminal: paste it into Claude": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteği kopyalar ve terminali açar: Claude'a yapıştır"
+          }
+        }
+      }
+    },
+    "Copies “%@” and opens the terminal: paste with ⌘V and press Return": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” kopyalanır ve terminal açılır: ⌘V ile yapıştırıp Return'e bas"
+          }
+        }
+      }
+    },
     "Copy Claude Code command": {
       "localizations": {
         "tr": {
@@ -615,6 +735,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "JSON'u kopyala"
+          }
+        }
+      }
+    },
+    "Copy and open terminal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala ve terminali aç"
           }
         }
       }
@@ -756,6 +886,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti"
+          }
+        }
+      }
+    },
+    "Done with this session for now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oturumla şimdilik işim bitti"
           }
         }
       }
@@ -1340,6 +1480,16 @@
         }
       }
     },
+    "On your list for %lld days. Too big? Right-click → Split with Claude.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gündür listende. Çok mu büyük? Sağ tık → Claude ile böl."
+          }
+        }
+      }
+    },
     "One per line. Empty: Continue / Commit it / Run the tests / Shorter": {
       "localizations": {
         "tr": {
@@ -1497,6 +1647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sırada: o tur bitince Claude bu görevi bir alt ajana verir"
+          }
+        }
+      }
+    },
+    "Queued: when that turn ends, Claude splits this task and puts the steps in your list": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıraya alındı: o tur bitince Claude bu görevi böler ve adımları listene ekler"
           }
         }
       }
@@ -1691,6 +1851,16 @@
         }
       }
     },
+    "Risky step: buttons with a terminal icon copy the reply and open the terminal. Paste with ⌘V, then press Return.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riskli adım: terminal simgeli butonlar cevabı kopyalayıp terminali açar. ⌘V ile yapıştır, Return'e bas."
+          }
+        }
+      }
+    },
     "Same as macOS": {
       "localizations": {
         "tr": {
@@ -1771,6 +1941,26 @@
         }
       }
     },
+    "Show now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi göster"
+          }
+        }
+      }
+    },
+    "Show them every": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gösterme aralığı"
+          }
+        }
+      }
+    },
     "Snooze 15m": {
       "localizations": {
         "tr": {
@@ -1797,6 +1987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yarına ertele"
+          }
+        }
+      }
+    },
+    "Split with Claude": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude ile böl"
           }
         }
       }
@@ -2051,6 +2251,16 @@
         }
       }
     },
+    "Water and read-later reminders wait until the task is paused or done.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su ve sonra oku hatırlatmaları görev durana ya da bitene kadar bekler."
+          }
+        }
+      }
+    },
     "Water and read-later reminders wait until the task is paused or done. Agent bubbles still show.": {
       "localizations": {
         "tr": {
@@ -2137,6 +2347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "bugün"
+          }
+        }
+      }
+    },
+    "waited %@ for you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seni %@ bekledi"
           }
         }
       }

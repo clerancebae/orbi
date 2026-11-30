@@ -62,7 +62,7 @@ class Tests(unittest.TestCase):
         self.assertIn("tools", r[0]["result"]["capabilities"])
         names = [t["name"] for t in r[1]["result"]["tools"]]
         self.assertEqual(names, ["get_status", "add_tasks", "start_next_task", "complete_active_task",
-                                 "move_tasks_to_tomorrow", "fit_today", "log_water", "undo_water", "save_for_later", "open_next_reading", "notify"])
+                                 "move_tasks_to_tomorrow", "split_task", "fit_today", "log_water", "undo_water", "save_for_later", "open_next_reading", "notify"])
         for t in r[1]["result"]["tools"]:
             self.assertNotIn("handler", t)
             self.assertEqual(t["inputSchema"]["type"], "object")
@@ -139,6 +139,22 @@ class Tests(unittest.TestCase):
         self.assertTrue(r[1]["result"]["isError"])
         r = session([INIT, call(2, "fit_today")])
         self.assertIn("orbi://task/fit", r[1]["result"]["content"][0]["text"])
+
+    def test_split_task(self):
+        status = json.loads(json.dumps(STATUS))
+        status["tasks"].append({"title": "Read papers", "status": "todo", "estimateMin": 90, "spentMin": 0})
+        steps = [{"title": "Skim abstracts", "minutes": 20}, {"title": "Read | take notes", "minutes": 45},
+                 {"title": "Summary"}]
+        r = session([INIT, call(2, "split_task", {"title": "read papers", "steps": steps})], status)
+        text = r[1]["result"]["content"][0]["text"]
+        url = text.split("would open: ")[1]
+        self.assertTrue(url.startswith("orbi://task/split?title=read%20papers&steps="))
+        self.assertEqual(unquote(url.split("steps=")[1]), "Skim abstracts|20\nRead / take notes|45\nSummary")
+        # Not a not-started task of today (the active one), too few steps, bad minutes.
+        for args in ({"title": "API docs", "steps": steps}, {"title": "Read papers", "steps": steps[:1]},
+                     {"title": "Read papers", "steps": [{"title": "a", "minutes": 0}, {"title": "b"}]}):
+            r = session([INIT, call(2, "split_task", args)], status)
+            self.assertTrue(r[1]["result"]["isError"], args)
 
     def test_workday_line(self):
         sys.path.insert(0, HERE)

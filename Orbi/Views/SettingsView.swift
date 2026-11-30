@@ -83,7 +83,15 @@ struct SettingsView: View {
 
             Section("Focus") {
                 Toggle("Quiet while a task runs", isOn: $settings.focusMode)
-                Text("Water and read-later reminders wait until the task is paused or done. Agent bubbles still show.")
+                Text("Water and read-later reminders wait until the task is paused or done.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Batch agent replies while a task runs", isOn: $settings.holdAgentReplies)
+                if settings.holdAgentReplies {
+                    Picker("Show them every", selection: $settings.holdMinutes) {
+                        ForEach([10, 15, 20, 30], id: \.self) { Text("\($0) min").tag($0) }
+                    }
+                }
+                Text("An agent's “finished” bubble waits and shows together with the others, or as soon as the task is paused or done. The menu bar icon still turns blue. Permission requests always show at once.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 

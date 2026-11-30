@@ -144,6 +144,16 @@ private struct TaskRow: View {
                     .help(agentHelp(project))
             }
 
+            if task.status == .todo {
+                let days = store.daysOnList(task)
+                if days >= 2 {
+                    Text("\(days)d")
+                        .font(.caption).monospacedDigit()
+                        .foregroundStyle(days >= 5 ? .orange : .secondary)
+                        .help("On your list for \(days) days. Too big? Right-click → Split with Claude.")
+                }
+            }
+
             Spacer(minLength: 4)
 
             Text(timeText)
@@ -210,6 +220,7 @@ private struct TaskRow: View {
                 .help("Queued: when that turn ends, Claude hands this task to a subagent")
             }
         }
+        if task.status == .todo { splitMenu }
         Button("Rename") { beginRename() }
         Menu("Project") {
             ForEach(agents.knownProjects, id: \.self) { project in
@@ -234,6 +245,27 @@ private struct TaskRow: View {
         }
         Divider()
         Button("Delete", role: .destructive) { store.delete(task) }
+    }
+
+    /// Claude splits the task into ~25 min steps and puts them in its place (MCP `split_task`).
+    /// A running Claude session gets it when its turn ends; otherwise it's copied for you to paste.
+    @ViewBuilder
+    private var splitMenu: some View {
+        let message = AgentLogStore.splitMessage(title: task.title, minutes: task.estimatedMinutes, project: task.project)
+        let copy = { TerminalHandoff.send(message, app: agents.lastAgentApp) }
+        if agents.queueableSessions.isEmpty {
+            Button("Split with Claude") { copy() }
+                .help("Copies the request and opens the terminal: paste it into Claude")
+        } else {
+            Menu("Split with Claude") {
+                ForEach(agents.queueableSessions) { session in
+                    Button(session.project ?? session.agent) { agents.appendQueue(message, session: session.session) }
+                }
+                Divider()
+                Button("Copy and open terminal") { copy() }
+            }
+            .help("Queued: when that turn ends, Claude splits this task and puts the steps in your list")
+        }
     }
 
     /// "When an agent starts in api, this task starts. Agent today: 25m".

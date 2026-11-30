@@ -95,6 +95,7 @@ enum ScreenshotMode {
             detail: "Fixed the **flaky login test** (a race in the session mock) and added a regression test. "
                 + "All 214 tests pass.\n\nSay “ship it” to push, or should I open a PR first?",
             context: AgentContext(session: "demo-3", agent: "Claude", project: "api", app: terminal)))
+        env.askBubble.showHeld()  // the demo task runs, which would batch the reply bubble
     }
 
     /// The real panel content in a plain window, styled like the menu bar dropdown.

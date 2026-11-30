@@ -55,6 +55,28 @@ enum QuickReplies {
         return found
     }
 
+    /// The agent's closing step is hard to undo (push, deploy, delete…). Claude Code marks text a
+    /// hook delivers (a bubble reply) as not typed by the user, so the agent may still ask for
+    /// confirmation in the terminal. Only the closing question and the suggested replies count, so
+    /// a report that merely mentions "pushed" doesn't trigger it.
+    static func asksRiskyStep(_ text: String?) -> Bool {
+        guard let text else { return false }
+        let parts = suggestedReplies(text) + [closingQuestion(text) ?? ""]
+        let words = /(?i)\b(push|pushla|push'la|deploy|release|publish|yayınla|merge|delete|sil|sileyim|force|reset --hard|rm -rf)\b/
+        return parts.contains { $0.contains(words) }
+    }
+
+    /// For a risky step, the replies that should go through the terminal: the step the agent
+    /// spelled out and Yes. No / presets still go straight back (they don't start the step).
+    static func terminalReplies(lastMessage: String?, among replies: [String]) -> Set<String> {
+        guard let text = lastMessage, asksRiskyStep(text) else { return [] }
+        let suggested = suggestedReplies(text)
+        let yes = ["Yes.", "Evet."]
+        return Set(replies.filter { reply in
+            suggested.contains { same($0, reply) } || yes.contains { same($0, reply) }
+        })
+    }
+
     private static func same(_ a: String, _ b: String) -> Bool {
         let trim = { (s: String) in s.trimmingCharacters(in: CharacterSet(charactersIn: " .!")) }
         return trim(a).caseInsensitiveCompare(trim(b)) == .orderedSame

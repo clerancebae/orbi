@@ -7,7 +7,12 @@ import SwiftUI
 /// Each question has its own bubble, so two sessions asking at once stack.
 @MainActor
 final class AskBubble {
-    enum Action: String { case allow, always, deny, terminal, reply, dismiss }
+    enum Action: String {
+        case allow, always, deny, terminal, reply, dismiss
+        /// The reply was copied and the terminal brought forward; you paste it yourself, so the
+        /// agent sees your own message (hook-delivered text isn't treated as typed by you).
+        case handoff
+    }
 
     private let presenter: BubblePresenter
     private let agentLog: AgentLogStore
@@ -23,10 +28,16 @@ final class AskBubble {
         let focus: AskFocus
     }
     private var open: [OpenAsk] = []
+    /// Reply bubbles held back while you focus, oldest first; they show together.
+    private var held: [AgentAsk] = []
+    private var heldTimer: Timer?
+    /// Minutes to hold reply bubbles right now; nil = show them at once.
+    private let holdMinutes: () -> Int?
 
     init(presenter: BubblePresenter, log agentLog: AgentLogStore, hotkeysEnabled: @escaping () -> Bool = { true },
-         quickReplies: @escaping () -> [String] = { [] }) {
+         quickReplies: @escaping () -> [String] = { [] }, holdMinutes: @escaping () -> Int? = { nil }) {
         self.quickReplies = quickReplies
+        self.holdMinutes = holdMinutes
         self.presenter = presenter
         self.agentLog = agentLog
         self.hotkeysEnabled = hotkeysEnabled
@@ -49,30 +60,81 @@ final class AskBubble {
     func show(_ ask: AgentAsk) {
         agentLog.add(AgentEvent(id: ask.id, date: .now, kind: ask.kind == .permission ? .permission : .finished,
                                 title: ask.title, subtitle: ask.message, detail: ask.detail, app: ask.context.app))
-        agentLog.askOpened(ask.id)
+        agentLog.askOpened(ask.id, permission: ask.kind == .permission)
         if ask.kind == .reply { agentLog.finishTurn(ask.context) }  // the turn is over; Orbi waits for you
+        // Permission requests block the agent: always at once. Replies can wait for a batch.
+        if ask.kind == .reply, let minutes = holdMinutes() {
+            hold(ask, minutes: minutes)
+            return
+        }
+        present(ask, sound: true)
+    }
+
+    private func present(_ ask: AgentAsk, sound playSound: Bool) {
         let key = Self.key(ask.id)
-        let sound = ask.kind == .permission ? "Ping" : "Glass"
+        let sound = playSound ? (ask.kind == .permission ? "Ping" : "Glass") : nil
         let focus = AskFocus()
+        let app = ask.context.app ?? agentLog.lastAgentApp
         let respond: (Action, String?) -> Void = { [weak self] action, text in
             guard let self else { return }
-            self.answer(ask.id, action: action, text: text)
-            if ask.kind == .reply, let session = ask.context.session { self.agentLog.markSeen(session: session) }
+            if action == .handoff, let text { TerminalHandoff.send(text, app: app) }
+            self.answer(ask.id, action: action, text: action == .handoff ? nil : text)
+            if ask.kind == .reply, let session = ask.context.session {
+                self.agentLog.markSeen(session: session)
+                // Done / ✕: finished with this session for now, so it isn't "waiting for you".
+                if action == .dismiss { self.agentLog.dropIdle(session: session) }
+            }
             self.presenter.close(key)
             self.forget(ask.id)
         }
         let shortcuts = hotkeysEnabled()
         let replies = ask.kind == .reply ? QuickReplies.suggest(lastMessage: ask.detail, presets: quickReplies()) : []
+        let viaTerminal = ask.kind == .reply ? QuickReplies.terminalReplies(lastMessage: ask.detail, among: replies) : []
         presenter.show(key: key, sound: sound, interactive: true) { _ in
-            AskView(ask: ask, focus: focus, shortcuts: shortcuts, quickReplies: replies, answer: respond)
+            AskView(ask: ask, focus: focus, shortcuts: shortcuts, quickReplies: replies,
+                    terminalReplies: viaTerminal, answer: respond)
         }
         open.removeAll { $0.id == ask.id }
         open.append(OpenAsk(id: ask.id, kind: ask.kind, respond: respond, focus: focus))
         updateHotkeys()
     }
 
+    // MARK: - Holding replies while you focus
+
+    private func hold(_ ask: AgentAsk, minutes: Int) {
+        held.removeAll { $0.id == ask.id }
+        held.append(ask)
+        if heldTimer == nil {
+            let fire = Date.now.addingTimeInterval(TimeInterval(minutes * 60))
+            let timer = Timer(fire: fire, interval: 0, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated { self?.showHeld() }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            heldTimer = timer
+            agentLog.setHeld(count: held.count, until: fire)
+        } else {
+            agentLog.setHeld(count: held.count, until: agentLog.heldUntil)
+        }
+    }
+
+    /// Shows every held reply bubble (one sound): the batch time came, the task stopped, the
+    /// setting was turned off, or you asked from the panel.
+    func showHeld() {
+        heldTimer?.invalidate()
+        heldTimer = nil
+        let batch = held
+        held.removeAll()
+        agentLog.setHeld(count: 0, until: nil)
+        for (index, ask) in batch.enumerated() { present(ask, sound: index == 0) }
+    }
+
     /// Answered elsewhere: just close.
     func cancel(id: String) {
+        if held.contains(where: { $0.id == id }) {
+            held.removeAll { $0.id == id }
+            agentLog.setHeld(count: held.count, until: agentLog.heldUntil)
+            if held.isEmpty { heldTimer?.invalidate(); heldTimer = nil }
+        }
         agentLog.setOutcome(id: id, .elsewhere)
         presenter.close(Self.key(id))
         forget(id)
@@ -113,12 +175,13 @@ final class AskBubble {
         let outcome: AgentEvent.Outcome = switch action {
         case .allow, .always: .allowed
         case .deny: .denied
-        case .terminal: .terminal
+        case .terminal, .handoff: .terminal
         case .reply: .replied
         case .dismiss: .dismissed
         }
         agentLog.setOutcome(id: id, outcome, reply: action == .reply ? text : nil)
-        var payload: [String: String] = ["id": id, "action": action.rawValue]
+        // The hook knows no "handoff": for it the bubble was simply closed.
+        var payload: [String: String] = ["id": id, "action": action == .handoff ? Action.dismiss.rawValue : action.rawValue]
         if let text { payload["text"] = text }
         do {
             let dir = SharedContainer.answersDirectory
@@ -145,6 +208,8 @@ private struct AskView: View {
     let shortcuts: Bool
     /// One-tap replies (sent as is).
     let quickReplies: [String]
+    /// The ones that go through the terminal (a risky step): copy + bring the terminal forward.
+    let terminalReplies: Set<String>
     let answer: (AskBubble.Action, String?) -> Void
     @State private var reply = ""
     @FocusState private var replyFocused: Bool
@@ -227,11 +292,22 @@ private struct AskView: View {
         if !quickReplies.isEmpty {
             FlowLayout(spacing: 6) {
                 ForEach(quickReplies, id: \.self) { text in
-                    Button(text) { answer(.reply, text) }
-                        .controlSize(.small)
-                        .help("Send “\(text)”")
+                    if terminalReplies.contains(text) {
+                        Button { answer(.handoff, text) } label: { Label(text, systemImage: "terminal") }
+                            .controlSize(.small)
+                            .help("Copies “\(text)” and opens the terminal: paste with ⌘V and press Return")
+                    } else {
+                        Button(text) { answer(.reply, text) }
+                            .controlSize(.small)
+                            .help("Send “\(text)”")
+                    }
                 }
             }
+        }
+        if !terminalReplies.isEmpty {
+            Text("Risky step: buttons with a terminal icon copy the reply and open the terminal. Paste with ⌘V, then press Return.")
+                .font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         HStack(spacing: 8) {
             Spacer()

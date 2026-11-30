@@ -38,6 +38,16 @@ struct RunningAgent: Identifiable, Equatable, Sendable {
     let startedAt: Date
 }
 
+/// A session whose turn ended: the agent waits for your next prompt.
+struct IdleAgent: Identifiable, Equatable, Sendable {
+    var id: String { session }
+    let session: String
+    let agent: String
+    let project: String?
+    let app: String?
+    let since: Date
+}
+
 /// Per-day totals for the summary line. Kept apart from the capped event list, so a busy
 /// day with more than 100 events still adds up.
 struct AgentDayStats: Codable, Equatable, Sendable {
@@ -51,6 +61,9 @@ struct AgentDayStats: Codable, Equatable, Sendable {
     var tokens: Int?
     /// Agent seconds per project, for tasks linked to a project. Optional for older logs.
     var projectSeconds: [String: Int]?
+    /// How long agents sat waiting for you: a finished turn until your next prompt in that
+    /// session, and a permission request until you answered. Optional for older logs.
+    var waitSeconds: Int?
 
     /// Adds another day's totals (for the week).
     mutating func add(_ other: AgentDayStats) {
@@ -61,6 +74,7 @@ struct AgentDayStats: Codable, Equatable, Sendable {
         denied += other.denied
         replies += other.replies
         if let t = other.tokens { tokens = (tokens ?? 0) + t }
+        if let w = other.waitSeconds { waitSeconds = (waitSeconds ?? 0) + w }
         if let more = other.projectSeconds {
             var mine = projectSeconds ?? [:]
             for (project, s) in more { mine[project, default: 0] += s }
@@ -98,6 +112,20 @@ final class AgentLogStore {
     private(set) var finishedUnseen: Set<String> = []
     /// Latest Claude plan limits (from the status line hook); nil until one arrives.
     private(set) var limits: UsageLimits?
+    /// Sessions whose turn ended, longest waiting first. Left when the session's next prompt
+    /// arrives (that gap counts as waiting), or when you close its reply bubble with Done / ✕
+    /// (finished for now: not counted).
+    private(set) var idle: [IdleAgent] = []
+    /// Agent reply bubbles held back while you focus (see `AskBubble`), and when they show.
+    private(set) var heldReplies = 0
+    private(set) var heldUntil: Date?
+    /// Shows held reply bubbles now (set by AppEnvironment).
+    @ObservationIgnored var showHeld: (() -> Void)?
+    /// When each open permission request was shown, keyed by ask id.
+    @ObservationIgnored private var permissionSince: [String: Date] = [:]
+    /// A gap longer than this means you left, not that the agent waited for you: not counted.
+    static let maxCountedWait: TimeInterval = 2 * 60 * 60
+
     /// Messages you queued for a running session, keyed by session. Each is also a file
     /// `queue/<session>.txt` that the hook sends as the next prompt when the turn ends.
     private(set) var queued: [String: String] = [:]
@@ -136,6 +164,7 @@ final class AgentLogStore {
     /// you already clicked) don't overwrite it.
     func setOutcome(id: String, _ outcome: AgentEvent.Outcome, reply: String? = nil) {
         openAsks.remove(id)
+        if let since = permissionSince.removeValue(forKey: id) { countWait(since: since) }
         guard let index = events.firstIndex(where: { $0.id == id }), events[index].outcome == nil else { return }
         events[index].outcome = outcome
         events[index].reply = reply
@@ -150,7 +179,28 @@ final class AgentLogStore {
         save()
     }
 
-    func askOpened(_ id: String) { openAsks.insert(id) }
+    func askOpened(_ id: String, permission: Bool = false) {
+        openAsks.insert(id)
+        if permission { permissionSince[id] = now() }
+    }
+
+    func setHeld(count: Int, until: Date?) {
+        heldReplies = count
+        heldUntil = count > 0 ? until : nil
+    }
+
+    /// Adds a wait to today, unless it's so long that you were simply away.
+    private func countWait(since: Date) {
+        let gap = now().timeIntervalSince(since)
+        guard gap >= 1, gap <= Self.maxCountedWait else { return }
+        updateToday { $0.waitSeconds = ($0.waitSeconds ?? 0) + Int(gap) }
+        save()
+    }
+
+    /// Done with that session for now (Done / ✕ on its reply bubble, or ✕ in the panel).
+    func dropIdle(session: String) {
+        idle.removeAll { $0.session == session }
+    }
 
     /// Clears the list (not the day totals).
     func clear() {
@@ -163,6 +213,10 @@ final class AgentLogStore {
     func start(_ context: AgentContext, at date: Date? = nil) {
         guard let session = context.session else { return }
         finishedUnseen.remove(session)
+        if let waited = idle.first(where: { $0.session == session }) {
+            idle.removeAll { $0.session == session }
+            countWait(since: waited.since)
+        }
         pruneStale()
         running.removeAll { $0.session == session }
         running.append(RunningAgent(session: session, agent: context.agent ?? "Agent", project: context.project,
@@ -176,8 +230,13 @@ final class AgentLogStore {
     /// A turn ended: stop the session and count it for today.
     func finishTurn(_ context: AgentContext) {
         if let session = context.session {
+            let wasRunning = running.first { $0.session == session }
             stop(session: session)
             finishedUnseen.insert(session)
+            idle.removeAll { $0.session == session }
+            idle.append(IdleAgent(session: session, agent: context.agent ?? wasRunning?.agent ?? "Agent",
+                                  project: context.project ?? wasRunning?.project,
+                                  app: context.app ?? wasRunning?.app, since: now()))
         }
         updateToday { stats in
             stats.turns += 1
@@ -230,6 +289,17 @@ final class AgentLogStore {
         return "From Orbi: when you finish this, hand this task from my list to a subagent (Agent tool) and "
             + "report back in a few lines: \(task). If it can't be done without me (an email, a meeting, "
             + "something only I can decide), don't start it; tell me in one line what I need to do instead."
+    }
+
+    /// Asks the agent to split a big task into steps and put them in your list (MCP `split_task`).
+    nonisolated static func splitMessage(title: String, minutes: Int?, project: String?) -> String {
+        var task = "\"\(title)\""
+        if let minutes { task += " (estimate \(DurationText.minutes(minutes)))" }
+        if let project { task += " (project: \(project))" }
+        return "From Orbi: split this task from my list into 3 to 8 concrete steps of about 25 minutes each, "
+            + "in order, each one a clear next action: \(task). Look at the project if that helps you judge the steps. "
+            + "Then call the Orbi MCP tool split_task with that exact title; it replaces the task in my list. "
+            + "Don't start the work itself. Reply with the steps in one short list."
     }
 
     func unqueue(session: String) {
@@ -308,6 +378,12 @@ final class AgentLogStore {
     func pruneStale() {
         let cutoff = now().addingTimeInterval(-Self.staleAfter)
         running.removeAll { $0.startedAt < cutoff }
+        idle.removeAll { $0.since < cutoff }
+    }
+
+    /// The terminal / IDE an agent last ran in, for handing it something to paste.
+    var lastAgentApp: String? {
+        running.last?.app ?? idle.last?.app ?? events.first { $0.app != nil }?.app
     }
 
     // MARK: - Day stats

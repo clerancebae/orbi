@@ -10,6 +10,16 @@ struct QuickRepliesTests {
                 == ["Yes.", "No.", "Continue.", "Commit it.", "Run the tests."])
     }
 
+    @Test func riskyClosingStep() {
+        #expect(QuickReplies.asksRiskyStep("Commit hazır. Terminalden `\"Commitle ve push et\"` dersen yaparım."))
+        #expect(QuickReplies.asksRiskyStep("Tests pass.\nShould I deploy to production?"))
+        #expect(QuickReplies.asksRiskyStep("Eski dosyaları sileyim mi? Hangi klasörü sil, söyle?"))
+        // Only mentions a push in the report, the closing step is harmless.
+        #expect(!QuickReplies.asksRiskyStep("I pushed the fix to main.\nWant a changelog too?"))
+        #expect(!QuickReplies.asksRiskyStep("Testler geçti. Devam edeyim mi?"))
+        #expect(!QuickReplies.asksRiskyStep(nil))
+    }
+
     @Test func numberedChoice() {
         let msg = "Options:\n1. Waiting time\n2. **Limit plan**\n3. Report\n\nHangisiyle başlayalım?"
         #expect(QuickReplies.suggest(lastMessage: msg, presets: ["Hepsi"], turkish: true) == ["1", "2", "3", "Hepsi"])

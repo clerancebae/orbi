@@ -43,6 +43,13 @@ struct AgentsSection: View {
             ForEach(store.running) { agent in
                 RunningRow(agent: agent)
             }
+            // Longest waiting first (the list is in finishing order).
+            ForEach(store.idle.prefix(Self.collapsedCount)) { agent in
+                IdleRow(agent: agent)
+            }
+            if store.heldReplies > 0 {
+                HeldRow(count: store.heldReplies, until: store.heldUntil) { store.showHeld?() }
+            }
 
             if store.events.isEmpty && store.running.isEmpty {
                 Text("Nothing yet. Running agents, permission requests and finished turns show up here.")
@@ -98,6 +105,9 @@ struct AgentsSection: View {
         if s.seconds >= 60 { parts.append(DurationText.minutes(DurationText.floorMinutes(s.seconds))) }
         parts.append(s.turns == 1 ? String(localized: "1 turn") : String(localized: "\(s.turns) turns"))
         if let tokens = s.tokens, tokens > 0 { parts.append(tokenText(tokens)) }
+        if let wait = s.waitSeconds, wait >= 60 {
+            parts.append(String(localized: "waited \(DurationText.minutes(DurationText.floorMinutes(wait))) for you"))
+        }
         return String(localized: "Today: ") + parts.joined(separator: " · ")
     }
 
@@ -239,6 +249,59 @@ private struct RunningRow: View {
         if !text.isEmpty { store.queue(text, session: agent.session) }
         editing = false
         draft = ""
+    }
+}
+
+/// A session whose turn ended and that waits for your next prompt: "orbi · waiting 12m".
+/// ✕ = done with it for now (that time isn't counted as waiting).
+private struct IdleRow: View {
+    @Environment(AgentLogStore.self) private var store
+    let agent: IdleAgent
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "hourglass").foregroundStyle(Color.accentColor).frame(width: 16)
+            // Static minutes (refreshed whenever the panel re-renders), not a per-second timer.
+            let minutes = DurationText.floorMinutes(Int(Date.now.timeIntervalSince(agent.since)))
+            (Text(agent.project ?? agent.agent)
+                + Text(" · waiting for you \(DurationText.minutes(max(1, minutes)))").foregroundStyle(.secondary))
+                .font(.callout).monospacedDigit().lineLimit(1)
+            Spacer(minLength: 4)
+            if hovering {
+                if let app = agent.app { GoToAppButton(bundleID: app) }
+                Button { store.dropIdle(session: agent.session) } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.borderless).foregroundStyle(.secondary)
+                    .help("Done with this session for now")
+            }
+        }
+        .help(String(localized: "\(agent.agent) finished its turn and is waiting for your next message"))
+        .onHover { hovering = $0 }
+    }
+}
+
+/// "2 agent replies held until 14:20 · Show now" (batching while a task runs).
+private struct HeldRow: View {
+    let count: Int
+    let until: Date?
+    let showNow: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "tray.full").foregroundStyle(.secondary).frame(width: 16)
+            Group {
+                if let until {
+                    Text(count == 1 ? "1 reply held until \(until.formatted(date: .omitted, time: .shortened))"
+                                    : "\(count) replies held until \(until.formatted(date: .omitted, time: .shortened))")
+                } else {
+                    Text(count == 1 ? "1 reply held" : "\(count) replies held")
+                }
+            }
+            .font(.callout).foregroundStyle(.secondary).lineLimit(1)
+            Spacer(minLength: 4)
+            Button("Show now", action: showNow).buttonStyle(.borderless).font(.caption)
+        }
+        .help("Agents' “finished” bubbles wait while a task runs (Settings → Focus)")
     }
 }
 

@@ -90,7 +90,7 @@ scripts/install.sh   # Release build → /Applications/Orbi.app → launch
 
 Open Orbi's **Settings → AI agents** and click **Connect** next to Claude Code (or Gemini CLI, Codex CLI, OpenCode: these show up once installed). Orbi adds its hooks to the agent's `settings.json` (Codex: `~/.codex/hooks.json` plus `codex_hooks = true` in `config.toml`; OpenCode: a small plugin in `~/.config/opencode/plugins/`); your own hooks and settings stay as they are, and a backup is kept as `settings.json.orbi-backup`. **Disconnect** removes only Orbi's entries. The scripts ship inside Orbi.app, so there's nothing else to download.
 
-To let your agent see your day (MCP), use the **Copy Claude Code command** button in the same section, or **Copy JSON** for Claude Desktop, Cursor, VS Code and other MCP clients. Tools: `get_status`, `add_tasks`, `start_next_task`, `complete_active_task`, `move_tasks_to_tomorrow`, `fit_today`, `log_water`, `undo_water`, `save_for_later`, `open_next_reading`, `notify`.
+To let your agent see your day (MCP), use the **Copy Claude Code command** button in the same section, or **Copy JSON** for Claude Desktop, Cursor, VS Code and other MCP clients. Tools: `get_status`, `add_tasks`, `start_next_task`, `complete_active_task`, `move_tasks_to_tomorrow`, `split_task`, `fit_today`, `log_water`, `undo_water`, `save_for_later`, `open_next_reading`, `notify`.
 
 Manual setup and details for every hook event are in [mcp/README.md](mcp/README.md).
 

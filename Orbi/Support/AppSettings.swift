@@ -43,6 +43,8 @@ final class AppSettings {
         static let quickReplies = "quickReplies"
         static let appLanguage = "appLanguage"
         static let taskNudgeHours = "taskNudgeHours"
+        static let holdAgentReplies = "holdAgentReplies"
+        static let holdMinutes = "holdMinutes"
         static let lastTaskNudge = "lastTaskNudge"
     }
 
@@ -83,6 +85,13 @@ final class AppSettings {
     /// Agent bubbles still show.
     var focusMode: Bool { didSet { defaults.set(focusMode, forKey: Key.focusMode); onFocusModeChange?() } }
     @ObservationIgnored var onFocusModeChange: (() -> Void)?
+    /// While a task runs, agents' "finished" bubbles are held and shown together every
+    /// `holdMinutes`. Permission requests always show at once (they block the agent).
+    var holdAgentReplies: Bool {
+        didSet { defaults.set(holdAgentReplies, forKey: Key.holdAgentReplies); onHoldChange?() }
+    }
+    var holdMinutes: Int { didSet { defaults.set(holdMinutes, forKey: Key.holdMinutes) } }
+    @ObservationIgnored var onHoldChange: (() -> Void)?
     /// ⌥⌘Y / ⌥⌘N / ⌥⌘R answer agent bubbles from any app while one is open.
     var bubbleHotkeys: Bool { didSet { defaults.set(bubbleHotkeys, forKey: Key.bubbleHotkeys); onBubbleHotkeysChange?() } }
     @ObservationIgnored var onBubbleHotkeysChange: (() -> Void)?
@@ -141,6 +150,8 @@ final class AppSettings {
             Key.quickReplies: "",
             Key.appLanguage: AppLanguage.english.rawValue,
             Key.taskNudgeHours: 5,
+            Key.holdAgentReplies: true,
+            Key.holdMinutes: 20,
         ])
         self.defaults = defaults
         waterGoal = defaults.integer(forKey: Key.waterGoal)
@@ -163,6 +174,8 @@ final class AppSettings {
         quickReplies = defaults.string(forKey: Key.quickReplies) ?? ""
         appLanguage = AppLanguage(rawValue: defaults.string(forKey: Key.appLanguage) ?? "") ?? .english
         taskNudgeHours = defaults.integer(forKey: Key.taskNudgeHours)
+        holdAgentReplies = defaults.bool(forKey: Key.holdAgentReplies)
+        holdMinutes = defaults.integer(forKey: Key.holdMinutes)
     }
 
     var readingNudgeConfig: ReadingNudgeScheduler.Config {

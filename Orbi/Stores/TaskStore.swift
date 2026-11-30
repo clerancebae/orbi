@@ -387,6 +387,40 @@ final class TaskStore {
     }
 
     /// Reorders open tasks (indices are into `openTasks`).
+    /// Replaces a not-started task of today by smaller steps, in its place in the list, with
+    /// its project. Time already spent on it is dropped with it. False if there's no such task.
+    @discardableResult
+    func split(_ task: TaskItem, into steps: [TaskStep]) -> Bool {
+        guard task.status == .todo, task.plannedDate == today, !steps.isEmpty else { return false }
+        var ordered = openTasks
+        guard let index = ordered.firstIndex(where: { $0.id == task.id }) else { return false }
+        let parts = steps.map { step in
+            let item = TaskItem(title: step.title, estimatedMinutes: step.minutes.flatMap { $0 > 0 ? $0 : nil },
+                                plannedDate: today, sortIndex: 0, createdAt: task.createdAt)
+            item.project = task.project
+            return item
+        }
+        ordered.replaceSubrange(index...index, with: parts)
+        for (i, item) in ordered.enumerated() { item.sortIndex = i }
+        for item in parts { context.insert(item); tasks.append(item) }
+        tasks.removeAll { $0.id == task.id }
+        context.delete(task)
+        save()
+        return true
+    }
+
+    /// By exact title (case-insensitive), for Claude / URLs.
+    func split(title: String, into steps: [TaskStep]) -> Bool {
+        let key = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard let task = openTasks.first(where: { $0.status == .todo && $0.title.lowercased() == key }) else { return false }
+        return split(task, into: steps)
+    }
+
+    /// Whole days a task has been on your list (since the day it was added), for "4d" badges.
+    func daysOnList(_ task: TaskItem) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: task.createdAt), to: today).day ?? 0
+    }
+
     func move(fromOffsets source: IndexSet, toOffset destination: Int) {
         var ordered = openTasks
         ordered.move(fromOffsets: source, toOffset: destination)

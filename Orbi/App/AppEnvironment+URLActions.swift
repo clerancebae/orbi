@@ -63,6 +63,8 @@ extension AppEnvironment {
             if !taskStore.moveToTomorrow(title: title) { Self.urlLog.info("task/tomorrow: no todo task titled that") }
         case .taskFit:
             fitToToday()
+        case let .taskSplit(title, steps):
+            if !taskStore.split(title: title, into: steps) { Self.urlLog.info("task/split: no todo task titled that") }
         case let .taskAdd(title, minutes, day, project):
             taskStore.add(title: title, estimatedMinutes: minutes,
                           on: day.resolve(now: .now, calendar: .current), project: project)
