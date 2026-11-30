@@ -127,7 +127,7 @@ private struct LimitsView: View {
                 gauge("5h", used: used, reset: limits.fiveHourReset)
             }
             if let used = shown(limits.week, reset: limits.weekReset) {
-                gauge("Week", used: used, reset: limits.weekReset)
+                gauge(String(localized: "Week"), used: used, reset: limits.weekReset)
             }
         }
         .font(.caption)
@@ -327,7 +327,7 @@ private struct AgentEventRow: View {
     /// "now", "12m", "3h", "2d".
     static func shortAge(_ date: Date, now: Date = .now) -> String {
         let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
-        if minutes < 1 { return "now" }
+        if minutes < 1 { return String(localized: "now") }
         if minutes < 60 { return "\(minutes)m" }
         if minutes < 24 * 60 { return "\(minutes / 60)h" }
         return "\(minutes / (24 * 60))d"
@@ -335,7 +335,7 @@ private struct AgentEventRow: View {
 
     /// "just now" for the first minute (the plain formatter says "in 0 sec." for a fresh event).
     static func relativeTime(_ date: Date, now: Date = .now) -> String {
-        if abs(now.timeIntervalSince(date)) < 60 { return "just now" }
+        if abs(now.timeIntervalSince(date)) < 60 { return String(localized: "just now") }
         return date.formatted(.relative(presentation: .numeric, unitsStyle: .abbreviated))
     }
 

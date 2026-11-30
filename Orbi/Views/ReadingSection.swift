@@ -188,6 +188,6 @@ private struct FinishedRow: View {
     private var subtitle: String {
         let host = item.url.host(percentEncoded: false)?.replacingOccurrences(of: "www.", with: "") ?? ""
         guard let finishedAt = item.finishedAt else { return host }
-        return "\(host) · read \(RelativeDay.text(for: finishedAt, now: store.currentDate))"
+        return String(localized: "\(host) · read \(RelativeDay.text(for: finishedAt, now: store.currentDate))")
     }
 }

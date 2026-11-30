@@ -65,12 +65,42 @@
         }
       }
     },
+    "%@ left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kaldı"
+          }
+        }
+      }
+    },
     "%@ limit: %lld%% used": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ limiti: %%%lld kullanıldı"
+          }
+        }
+      }
+    },
+    "%@ over": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fazla"
+          }
+        }
+      }
+    },
+    "%@ · read %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ okundu"
           }
         }
       }
@@ -2031,6 +2061,16 @@
         }
       }
     },
+    "Week": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafta"
+          }
+        }
+      }
+    },
     "When an agent starts working in %@ and nothing is running, this task starts.": {
       "localizations": {
         "tr": {
@@ -2067,6 +2107,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "İş günü başlangıcı"
+          }
+        }
+      }
+    },
+    "just now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "az önce"
+          }
+        }
+      }
+    },
+    "now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "şimdi"
           }
         }
       }

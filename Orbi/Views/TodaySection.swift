@@ -257,8 +257,8 @@ private struct TaskRow: View {
                 return DurationText.minutes(DurationText.floorMinutes(elapsed))
             }
             return remaining >= 0
-                ? "\(DurationText.minutes(DurationText.ceilMinutes(remaining))) left"
-                : "\(DurationText.minutes(DurationText.ceilMinutes(-remaining))) over"
+                ? String(localized: "\(DurationText.minutes(DurationText.ceilMinutes(remaining))) left")
+                : String(localized: "\(DurationText.minutes(DurationText.ceilMinutes(-remaining))) over")
         case .todo:
             if elapsed >= 60, let estimate = task.estimatedMinutes {
                 return "\(DurationText.minutes(DurationText.floorMinutes(elapsed)))/\(DurationText.minutes(estimate))"
